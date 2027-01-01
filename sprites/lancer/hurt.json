@@ -1,0 +1,27 @@
+{
+  "name": "lancer-hurt",
+  "art_source": "code",
+  "disclosure": "code-drawn, no image model",
+  "fps": 12,
+  "frameCount": 6,
+  "loop": false,
+  "encodedAnchor": [
+    37,
+    96
+  ],
+  "fallback": {
+    "type": "png-atlas",
+    "cellSize": [
+      74,
+      103
+    ],
+    "pages": [
+      {
+        "file": "hurt.png",
+        "firstFrame": 0,
+        "frameCount": 6,
+        "columns": 6
+      }
+    ]
+  }
+}

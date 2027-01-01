@@ -1,0 +1,27 @@
+{
+  "name": "lancer-idle",
+  "art_source": "code",
+  "disclosure": "code-drawn, no image model",
+  "fps": 6,
+  "frameCount": 8,
+  "loop": true,
+  "encodedAnchor": [
+    37,
+    96
+  ],
+  "fallback": {
+    "type": "png-atlas",
+    "cellSize": [
+      77,
+      103
+    ],
+    "pages": [
+      {
+        "file": "idle.png",
+        "firstFrame": 0,
+        "frameCount": 8,
+        "columns": 8
+      }
+    ]
+  }
+}

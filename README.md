@@ -8,7 +8,8 @@ Modes:
 - **1v1 Bracket** — loser is eliminated, winner advances
 - **Champion Gauntlet** — one champion defends against challengers
 
-Classes are rolled once per run and kept until the run completes.
+Eight classes (wizard, knight, rogue, archer, lancer, mystic, monk, berserker)
+are dealt at random once per run and kept until the run completes.
 State is in-memory only — refreshing resets the draw.
 
 ## Run with Docker
@@ -39,7 +40,9 @@ python3 -m http.server 5691
 ## Art note
 
 The plaza is the living Agent Sprite Forge map (wind, lamps, banners, petals)
-in `stage.html`. Fighters are the forge chibi sets in `sprites/`. The browser
+in `stage.html`. Wizard, knight, rogue and archer are
+forge chibi sets in `sprites/`. Lancer, mystic, monk and berserker are code-drawn
+(no image model) and can be replaced with forge sets of the same layout. The browser
 draws the plaza with WebGL2, so the nginx container does not need a GPU.
 `plaza.png` is the still fallback if WebGL is missing. No frames or assets
 were taken from the reference Short.

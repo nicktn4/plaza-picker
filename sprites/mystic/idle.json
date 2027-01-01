@@ -1,0 +1,27 @@
+{
+  "name": "mystic-idle",
+  "art_source": "code",
+  "disclosure": "code-drawn, no image model",
+  "fps": 6,
+  "frameCount": 8,
+  "loop": true,
+  "encodedAnchor": [
+    23,
+    75
+  ],
+  "fallback": {
+    "type": "png-atlas",
+    "cellSize": [
+      55,
+      80
+    ],
+    "pages": [
+      {
+        "file": "idle.png",
+        "firstFrame": 0,
+        "frameCount": 8,
+        "columns": 8
+      }
+    ]
+  }
+}

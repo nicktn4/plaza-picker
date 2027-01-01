@@ -1,0 +1,27 @@
+{
+  "name": "monk-idle",
+  "art_source": "code",
+  "disclosure": "code-drawn, no image model",
+  "fps": 6,
+  "frameCount": 8,
+  "loop": true,
+  "encodedAnchor": [
+    19,
+    73
+  ],
+  "fallback": {
+    "type": "png-atlas",
+    "cellSize": [
+      38,
+      75
+    ],
+    "pages": [
+      {
+        "file": "idle.png",
+        "firstFrame": 0,
+        "frameCount": 8,
+        "columns": 8
+      }
+    ]
+  }
+}

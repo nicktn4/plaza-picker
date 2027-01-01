@@ -1,0 +1,27 @@
+{
+  "name": "mystic-hurt",
+  "art_source": "code",
+  "disclosure": "code-drawn, no image model",
+  "fps": 12,
+  "frameCount": 6,
+  "loop": false,
+  "encodedAnchor": [
+    35,
+    74
+  ],
+  "fallback": {
+    "type": "png-atlas",
+    "cellSize": [
+      64,
+      78
+    ],
+    "pages": [
+      {
+        "file": "hurt.png",
+        "firstFrame": 0,
+        "frameCount": 6,
+        "columns": 6
+      }
+    ]
+  }
+}

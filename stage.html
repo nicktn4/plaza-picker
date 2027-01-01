@@ -553,7 +553,34 @@ const Sound = (() => {
 const Game = (() => {
   const G = { events: [] };
   const BODY = 54;
+  const SPRITE_BODY = 80; // body height in every atlas; cells grow past it for a raised lance or axe
+  const KO_TIME = 1.3;
   const CLASS_SPRITES = {
+    // code-drawn sets from art/code-classes/draw_classes.py
+    lancer:{ actions:{
+      idle: {src:'sprites/lancer/idle.png', cell:[77, 103], cols:8, count:8, anchor:[37, 96]},
+      walk: {src:'sprites/lancer/walk.png', cell:[81, 105], cols:8, count:8, anchor:[41, 99]},
+      attack: {src:'sprites/lancer/attack.png', cell:[133, 102], cols:8, count:8, anchor:[38, 96]},
+      hurt: {src:'sprites/lancer/hurt.png', cell:[74, 103], cols:6, count:6, anchor:[37, 96]}
+    }},
+    mystic:{ actions:{
+      idle: {src:'sprites/mystic/idle.png', cell:[55, 80], cols:8, count:8, anchor:[23, 75]},
+      walk: {src:'sprites/mystic/walk.png', cell:[57, 81], cols:8, count:8, anchor:[25, 77]},
+      attack: {src:'sprites/mystic/attack.png', cell:[89, 97], cols:8, count:8, anchor:[26, 93]},
+      hurt: {src:'sprites/mystic/hurt.png', cell:[64, 78], cols:6, count:6, anchor:[35, 74]}
+    }},
+    monk:{ actions:{
+      idle: {src:'sprites/monk/idle.png', cell:[38, 75], cols:8, count:8, anchor:[19, 73]},
+      walk: {src:'sprites/monk/walk.png', cell:[42, 78], cols:8, count:8, anchor:[21, 76]},
+      attack: {src:'sprites/monk/attack.png', cell:[79, 75], cols:8, count:8, anchor:[23, 73]},
+      hurt: {src:'sprites/monk/hurt.png', cell:[49, 74], cols:6, count:6, anchor:[31, 72]}
+    }},
+    berserker:{ actions:{
+      idle: {src:'sprites/berserker/idle.png', cell:[88, 82], cols:8, count:8, anchor:[44, 81]},
+      walk: {src:'sprites/berserker/walk.png', cell:[90, 85], cols:8, count:8, anchor:[45, 84]},
+      attack: {src:'sprites/berserker/attack.png', cell:[109, 82], cols:8, count:8, anchor:[47, 81]},
+      hurt: {src:'sprites/berserker/hurt.png', cell:[97, 81], cols:6, count:6, anchor:[55, 80]}
+    }},
     wizard: { actions: {
       idle:   { src: 'sprites/wizard/idle.png',   cell: [52, 80], cols: 8, count: 8,  anchor: [37, 80] },
       walk:   { src: 'sprites/wizard/walk.png',   cell: [54, 82], cols: 8, count: 34, anchor: [39, 81] },
@@ -668,7 +695,7 @@ const Game = (() => {
   }
 
   function blit(def, idx, flash) {
-    const sw = def.cell[0], sh = def.cell[1], scale = BODY / sh;
+    const sw = def.cell[0], sh = def.cell[1], scale = BODY / SPRITE_BODY;
     const dw = Math.max(1, Math.round(sw * scale)), dh = Math.max(1, Math.round(sh * scale));
     scratch.width = dw;
     scratch.height = dh;
@@ -695,6 +722,7 @@ const Game = (() => {
 
   function slash(f) {
     if (f.ranged || !(f.attackT > 0) || !f.alive) return;
+    if (f.cls === 'monk' || f.cls === 'lancer') return; // their sprites draw the punch and the thrust
     const k = 1 - f.attackT / 0.35;
     pen.save();
     pen.translate(f.x + f.facing * 11, f.y - 18);
@@ -727,13 +755,14 @@ const Game = (() => {
       pen.fillStyle = '#8b5a2b';
       pen.fillRect(-9, -1, 3, 2);
     } else {
-      pen.fillStyle = 'rgba(255,190,60,0.35)';
+      const wisp = p.kind === 'wisp';
+      pen.fillStyle = wisp ? 'rgba(60,240,220,0.35)' : 'rgba(255,190,60,0.35)';
       pen.beginPath();
       pen.arc(0, 0, 6, 0, 7);
       pen.fill();
-      pen.fillStyle = '#ffd23f';
+      pen.fillStyle = wisp ? '#5cf0dc' : '#ffd23f';
       pen.fillRect(-2, -2, 5, 5);
-      pen.fillStyle = '#fff6c2';
+      pen.fillStyle = wisp ? '#e8fffa' : '#fff6c2';
       pen.fillRect(-1, -1, 2, 2);
     }
     pen.restore();
@@ -799,13 +828,13 @@ const Game = (() => {
 
     const labels = [];
     for (const f of fighters) {
-      if (!f.alive && f.koT > 1.35) continue;
+      if (!f.alive && f.koT > KO_TIME) continue;
       shadow(f.x, f.y);
       const [def, idx] = actionOf(f);
       const sprite = blit(def, idx, f.flash || 0);
       const squash = f.alive ? 1 : Math.max(0.42, 1 - f.koT * 1.15);
       pen.save();
-      pen.globalAlpha = f.alive ? 1 : Math.max(0, 1 - f.koT / 1.35);
+      pen.globalAlpha = f.alive ? 1 : Math.max(0, 1 - f.koT / KO_TIME);
       pen.translate(f.x, f.y);
       if (squash < 1) pen.scale(1, squash);
       if (f.facing < 0) pen.scale(-1, 1);

@@ -1,0 +1,27 @@
+{
+  "name": "berserker-attack",
+  "art_source": "code",
+  "disclosure": "code-drawn, no image model",
+  "fps": 22.86,
+  "frameCount": 8,
+  "loop": false,
+  "encodedAnchor": [
+    47,
+    81
+  ],
+  "fallback": {
+    "type": "png-atlas",
+    "cellSize": [
+      109,
+      82
+    ],
+    "pages": [
+      {
+        "file": "attack.png",
+        "firstFrame": 0,
+        "frameCount": 8,
+        "columns": 8
+      }
+    ]
+  }
+}

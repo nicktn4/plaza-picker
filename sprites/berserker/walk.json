@@ -1,0 +1,27 @@
+{
+  "name": "berserker-walk",
+  "art_source": "code",
+  "disclosure": "code-drawn, no image model",
+  "fps": 10,
+  "frameCount": 8,
+  "loop": true,
+  "encodedAnchor": [
+    45,
+    84
+  ],
+  "fallback": {
+    "type": "png-atlas",
+    "cellSize": [
+      90,
+      85
+    ],
+    "pages": [
+      {
+        "file": "walk.png",
+        "firstFrame": 0,
+        "frameCount": 8,
+        "columns": 8
+      }
+    ]
+  }
+}
