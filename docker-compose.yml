@@ -1,11 +1,12 @@
-# Plaza Picker — one static container, no volume, no persistence.
+# Plaza Picker — pull the published image from GHCR (no local build needed).
+# CI rebuilds and re-publishes :latest on every push to main.
 # On the mediarr host this joins the existing named networks (mediarrnetwork /
 # revproxy). If your stack doesn't define those, delete the `networks:` block
 # (or set `external: false` and let Compose create them).
 services:
   plaza-picker:
-    build: .
-    image: plaza-picker:latest
+    image: ghcr.io/nicktn4/plaza-picker:latest
+    pull_policy: always
     container_name: plaza-picker
     restart: unless-stopped
     ports:
