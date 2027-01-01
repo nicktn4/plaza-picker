@@ -6,6 +6,7 @@ COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY index.html /usr/share/nginx/html/index.html
 COPY stage.html /usr/share/nginx/html/stage.html
 COPY sprites/ /usr/share/nginx/html/sprites/
+COPY fonts/ /usr/share/nginx/html/fonts/
 COPY plaza.png /usr/share/nginx/html/plaza.png
 
 EXPOSE 80

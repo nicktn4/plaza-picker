@@ -3,163 +3,209 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PLAZA PICKER — Twilight Draw</title>
+<title>Plaza Picker</title>
+<meta name="description" content="Add names, pick how to draw, and watch tiny fighters decide who gets picked.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%23342461' d='M0 0h16v16H0z'/%3E%3Cpath fill='%23ffd23f' d='M3 5h2v2h2V4h2v3h2V5h2v7H3z'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/jersey-15.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-  :root{
-    --bg:#100a1e; --panel:#1b1233ee; --panel2:#261a44; --line:#5a4578;
-    --gold:#e6c56a; --gold-dim:#8a6a32; --text:#f6f0ff; --dim:#c4b4e4;
-    --accent:#ffd23f; --accent2:#ff4d6d; --good:#3ddc84;
-  }
-  *{box-sizing:border-box}
-  body{
-    margin:0; min-height:100vh; color:var(--text);
-    font-family:"Segoe UI", "Trebuchet MS", sans-serif;
-    background:
-      radial-gradient(900px 420px at 80% -10%, #3c2878 0%, transparent 60%),
-      radial-gradient(700px 380px at -10% 110%, #2a1848 0%, transparent 55%),
-      var(--bg);
-  }
-  header{padding:18px 22px 8px; display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:8px; max-width:1400px; margin:0 auto}
-  h1{margin:0; font-size:26px; letter-spacing:5px; font-weight:700}
-  h1 b{color:var(--accent)}
-  .sub{color:var(--dim); font-size:13px; letter-spacing:.3px; margin-top:2px}
-  .badge{border:1px solid var(--gold-dim); color:var(--gold); padding:5px 9px; font-size:10px; letter-spacing:2px; background:#1a102866}
-  .layout{display:grid; grid-template-columns:320px 1fr; gap:16px; padding:8px 20px 36px; max-width:1400px; margin:0 auto}
-  @media(max-width:900px){.layout{grid-template-columns:1fr}}
-  aside, .stage-wrap{
-    background:linear-gradient(180deg, #241845f2, #160e2cf2);
-    border:1px solid #6e5424;
-    box-shadow:inset 0 0 0 1px #2a1c44, 0 16px 40px rgba(0,0,0,.28);
-    padding:14px 14px 16px;
-  }
-  h2{margin:14px 0 8px; font-size:11px; letter-spacing:3px; color:var(--gold); font-weight:700}
-  h2:first-child{margin-top:0}
-  .row{display:flex; gap:8px; flex-wrap:wrap}
-  input, textarea{
-    flex:1; min-width:0; background:#100818; color:var(--text);
-    border:1px solid var(--line); padding:9px 10px; font:inherit; border-radius:2px;
-  }
-  input:focus, textarea:focus{outline:1px solid var(--gold-dim); border-color:var(--gold)}
-  button{
-    cursor:pointer; background:linear-gradient(#ffe58a, #e0b03a); color:#241606;
-    border:1px solid #fff1b0; padding:9px 14px; font:inherit; font-weight:700;
-    letter-spacing:.6px; border-radius:2px;
-  }
-  button:hover:not(:disabled){filter:brightness(1.06)}
-  button.ghost{background:transparent; color:var(--text); border:1px solid var(--line); font-weight:600}
-  button.ghost:hover:not(:disabled){border-color:var(--gold-dim); color:var(--gold)}
-  button:disabled{opacity:.4; cursor:not-allowed}
-  #modeRow{display:grid; grid-template-columns:1fr; gap:6px}
-  button.mode{
-    text-align:left; background:#140c28; color:var(--text);
-    border:1px solid var(--line); padding:8px 10px; font-weight:700; letter-spacing:1px;
-  }
-  button.mode small{display:block; margin-top:2px; font-weight:500; letter-spacing:0; color:var(--dim); font-size:12px}
-  button.mode.on{
-    background:linear-gradient(180deg, #3a2a10, #241808);
-    color:var(--accent); border-color:var(--gold);
-    box-shadow:inset 3px 0 0 var(--accent);
-  }
-  button.mode.on small{color:#e6d3a4}
-  .cast{display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:4px 0 2px}
-  .cast span{font-size:12px; letter-spacing:.4px; color:var(--dim); border:1px solid #3d2d60; padding:5px 7px; background:#140c28}
-  .cast i{display:inline-block; width:8px; height:8px; margin-right:6px; background:var(--c); box-shadow:0 0 0 1px #000; vertical-align:middle}
-  ul.roster{list-style:none; margin:10px 0; padding:0; max-height:240px; overflow:auto}
-  ul.roster li{display:flex; justify-content:space-between; align-items:center; padding:7px 10px; border:1px solid #3d2d60; margin-bottom:5px; background:var(--panel2)}
-  ul.roster li .dot{width:8px; height:8px; display:inline-block; margin-right:8px; vertical-align:middle; box-shadow:0 0 0 1px #000}
-  ul.roster li em{margin-left:8px; font-style:normal; font-size:11px; letter-spacing:.4px; color:var(--dim)}
-  ul.roster li.empty{color:var(--dim); justify-content:center}
-  ul.roster li .x{background:none; color:var(--accent2); border:0; padding:2px 6px; font-size:14px}
-  .stage-frame{
-    position:relative; width:100%; aspect-ratio:16/9; background:#120b26;
-    box-shadow:
-      0 0 0 2px #140c22,
-      0 0 0 5px #e6c56a,
-      0 0 0 7px #6e5424,
-      0 0 0 9px #140c22,
-      0 18px 40px rgba(0,0,0,.45);
-  }
-  .stage-frame iframe, .stage-frame canvas{position:absolute; inset:0; width:100%; height:100%; border:0; display:block; background:#120b26}
-  .stage-frame canvas{z-index:2; image-rendering:pixelated}
-  .stage-frame.live canvas{display:none}
-  .stage-frame.live iframe{z-index:2}
-  #status{font-size:16px; margin:2px 0 8px; min-height:22px; font-weight:650; letter-spacing:.2px}
-  #pickedBar{margin:0 0 8px; color:var(--gold); font-size:13px; min-height:0}
-  #modeDesc{margin:8px 0; color:var(--dim); font-size:13px; line-height:1.45}
-  #log{max-height:180px; overflow:auto; font:12px/1.55 "Courier New", monospace; color:#e7dcf8; background:#100818; border:1px solid #3d2d60; padding:6px 8px}
-  #log div{padding:2px 0; border-bottom:1px dashed #3a2f66}
-  .hint{color:var(--dim); font-size:12px; line-height:1.45}
-  .big{width:100%; padding:12px; font-size:15px; letter-spacing:1px}
-  body.watch .layout{grid-template-columns:1fr; max-width:1600px}
-  body.watch aside{display:none}
-  body.watch #status{font-size:22px}
-  body.watch .big{padding:16px; font-size:18px}
+@font-face{font-family:"Jersey 15"; src:url(fonts/jersey-15.woff2) format("woff2"); font-weight:400; font-display:swap}
+@font-face{font-family:Nunito; src:url(fonts/nunito.woff2) format("woff2"); font-weight:200 1000; font-display:swap}
+:root{
+  color-scheme:dark;
+  --night:#2b1e53; --deep:#1d1440; --well:#150e30; --edge:#4d3c86; --edge-lit:#7561b8;
+  --ink:#f6f1ff; --dim:#c3b6e6; --lamp:#ffd23f; --lamp-deep:#c98a12; --rose:#ff7d93;
+  --pixel:"Jersey 15","Trebuchet MS",sans-serif; --text:Nunito,"Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box; min-width:0}
+html,body{height:100%}
+body{margin:0; display:flex; flex-direction:column; background:var(--night); color:var(--ink); font:500 15px/1.45 var(--text)}
+h1,h2,p,ul,ol{margin:0; padding:0}
+ul,ol{list-style:none}
+[hidden]{display:none!important}
+button,input{font:inherit; color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--lamp); outline-offset:2px}
+.top{display:flex; align-items:center; gap:16px; padding:8px 16px 0}
+h1{white-space:nowrap; font:400 32px/1.1 var(--pixel)}
+.top p{color:var(--dim); flex:1}
+h2{font:400 22px/1.2 var(--pixel)}
+.quiet{white-space:nowrap; background:var(--deep); border:2px solid var(--edge); border-radius:4px; padding:6px 12px; min-height:38px; font-weight:700}
+.quiet:hover:not(:disabled){border-color:var(--edge-lit); background:#281c56}
+.quiet[aria-pressed=true]:not(#soundBtn){border-color:var(--lamp); color:var(--lamp)}
+button:disabled{cursor:default}
+.link{background:none; border:0; padding:4px 6px; color:var(--dim); font-weight:700; text-decoration:underline; text-underline-offset:3px}
+.link:hover{color:var(--ink)}
+main{flex:1; min-height:0; display:grid; gap:12px; padding:10px 16px 14px; grid-template:"side play" auto "side under" minmax(0,1fr) / minmax(280px,1fr) var(--stage,976px)}
+.side{grid-area:side; display:flex; flex-direction:column; gap:10px; min-height:0}
+.play{grid-area:play}
+.under{grid-area:under; display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr); gap:12px; min-height:112px; padding-inline:8px}
+@media(max-height:720px){.under{min-height:84px} .tip{display:none}}
+@media(min-width:1600px){
+  main{grid-template:"side play under" minmax(0,1fr) / minmax(270px,1fr) var(--stage,976px) minmax(270px,1fr)}
+  .under{grid-template:minmax(0,2fr) minmax(0,3fr) / minmax(0,1fr); padding:8px 0 0}
+}
+.add{display:flex; gap:8px}
+.add input{flex:1; background:var(--well); border:2px solid var(--edge); border-radius:4px; padding:7px 10px; font-size:16px; min-height:42px}
+.add input::placeholder{color:#9a8cc4}
+.add button{background:var(--edge); border:2px solid var(--edge-lit); border-radius:4px; padding:0 14px; font-weight:800}
+.tip{color:var(--dim); font-size:13px; line-height:1.35}
+.bar-head{display:flex; align-items:center; gap:4px}
+.bar-head h2{flex:1}
+.roster{flex:1 1 120px; min-height:120px; overflow:auto; background:var(--deep); border:2px solid var(--edge); border-radius:4px; scrollbar-color:var(--edge-lit) transparent; scrollbar-width:thin}
+.roster li{display:flex; align-items:center; gap:9px; padding:3px 4px 3px 8px; min-height:40px}
+.roster li+li{border-top:1px solid #35286a}
+.roster b{display:block; font-weight:800; line-height:1.2; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.roster small{color:var(--dim); font-size:13px; line-height:1.2; display:block}
+.roster div{flex:1}
+.roster .out{opacity:.5}
+.roster .out b{text-decoration:line-through}
+.roster .picked small{color:var(--lamp); font-weight:700}
+.roster button{background:none; border:0; width:36px; height:36px; padding:10px; color:var(--dim); flex:none}
+.roster button:hover{color:var(--rose)}
+.roster svg{display:block; width:100%; height:100%}
+.roster .none{padding:18px; color:var(--dim); display:block; text-align:center}
+.pic{width:32px; height:32px; flex:none; image-rendering:pixelated; background:var(--c,var(--edge)); border-radius:3px; display:block}
+.modes{border:0; margin:0; padding:0; display:grid; gap:6px}
+.modes legend{font:400 22px/1.2 var(--pixel); padding:0 0 6px}
+.modes label{display:block; position:relative; background:var(--deep); border:2px solid var(--edge); border-radius:4px; padding:6px 10px 7px 34px; cursor:pointer}
+.modes label:hover{border-color:var(--edge-lit)}
+.modes input{position:absolute; left:10px; top:10px; margin:0; accent-color:var(--lamp); width:15px; height:15px}
+.modes b{display:block; font-weight:800}
+.modes small{display:block; color:var(--dim); font-size:13px; line-height:1.3}
+.modes label:has(:checked){border-color:var(--lamp); background:#35265f}
+.modes label:has(:focus-visible){outline:3px solid var(--lamp); outline-offset:2px}
+.frame{position:relative; margin:0 auto; background:var(--well); overflow:hidden; border-radius:4px; box-shadow:0 0 0 3px #16102f,0 0 0 6px #8a7f9e,0 0 0 8px #16102f}
+.room{padding:8px 8px 0}
+.frame iframe,.frame canvas{position:absolute; inset:0; width:100%; height:100%; border:0; display:block}
+.frame iframe{visibility:hidden}
+.frame.live iframe{visibility:visible}
+.frame canvas{pointer-events:none}
+.hud{position:absolute; inset:0; pointer-events:none; font-family:var(--pixel); text-shadow:0 2px 0 #120a28}
+.tag{position:absolute; top:12px; background:#1a1138e0; padding:5px 11px; border-radius:3px; font-size:22px}
+.tag.l{left:12px} .tag.r{right:12px}
+.duel{position:absolute; top:10px; left:50%; transform:translateX(-50%); width:min(620px,62%); display:grid; grid-template-columns:1fr auto 1fr; gap:10px; align-items:center; font-size:24px}
+.duel>div{background:#1a1138e6; border-radius:3px; padding:6px 8px; display:grid; grid-template-columns:32px 1fr; gap:3px 8px; align-items:center}
+.duel span{overflow:hidden; text-overflow:ellipsis; white-space:nowrap; line-height:1.1}
+.duel .pic{grid-row:1/3}
+.duel i{display:block; height:9px; background:#0c0720; border-radius:2px; overflow:hidden}
+.duel u{display:block; height:100%; width:100%; background:#4fd987; transition:width .18s}
+.duel .b{grid-template-columns:1fr 32px; text-align:right}
+.duel .b .pic{grid-column:2; grid-row:1/3}
+.duel .b span,.duel .b i{grid-column:1}
+.duel .b i{display:flex; justify-content:flex-end}
+.duel em{font-style:normal; font-size:24px; color:var(--lamp)}
+.next{position:absolute; left:12px; bottom:12px; max-width:calc(100% - 24px); background:#1a1138e0; border-radius:3px; padding:4px 11px; font-size:21px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.shout{position:absolute; left:0; right:0; top:13%; text-align:center; line-height:1}
+.shout small{display:block; font-size:clamp(18px,3.4cqw,40px); margin-bottom:4px}
+.shout strong{display:block; font-size:clamp(40px,11.5cqw,128px); font-weight:400; line-height:.9; color:var(--lamp); text-shadow:0 4px 0 #6b3c06,0 7px 0 #120a28; overflow-wrap:anywhere; padding:0 4%}
+.shout.long strong{font-size:clamp(30px,7cqw,80px)}
+.frame{container-type:inline-size}
+.shout.pop{animation:pop .32s cubic-bezier(.2,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.5); opacity:0}}
+.frame.shake{animation:shake .22s steps(4)}
+@keyframes shake{25%{transform:translate(4px,-3px)}50%{transform:translate(-4px,2px)}75%{transform:translate(2px,3px)}}
+.ctl{display:flex; align-items:center; gap:10px; margin:14px 8px 0}
+.go{background:var(--lamp); color:#2a1703; border:0; border-radius:4px; box-shadow:0 4px 0 var(--lamp-deep); font:400 26px/1 var(--pixel); padding:0 20px; min-height:46px; min-width:220px; white-space:nowrap}
+.go:hover:not(:disabled){background:#ffe07a}
+.go:active:not(:disabled){transform:translateY(3px); box-shadow:0 1px 0 var(--lamp-deep)}
+.go:disabled{background:#4a3a7c; color:#cfc3ee; box-shadow:0 4px 0 #2f2358}
+#status{flex:1; font-weight:700; line-height:1.3}
+.card{background:var(--deep); border:2px solid var(--edge); border-radius:4px; display:flex; flex-direction:column; min-height:0; overflow:hidden}
+.card h2{padding:7px 12px 5px}
+.card>ol,.card>div{overflow:auto; flex:1; padding:0 12px 8px; scrollbar-color:var(--edge-lit) transparent; scrollbar-width:thin}
+.card .none{color:var(--dim)}
+#results li{display:flex; align-items:center; gap:8px; padding:2px 0; font-weight:700}
+#results .pic{width:24px; height:24px}
+#results small{color:var(--dim); font-weight:600; font-size:13px}
+#results .n{font:400 20px var(--pixel); color:var(--lamp); min-width:1.3em}
+#log p{padding:1px 0; color:var(--dim)}
+#log p b{font-weight:800; color:var(--c,var(--ink))}
+#log .head{font:400 20px/1.3 var(--pixel); color:var(--ink); padding-top:7px}
+#log .win{color:var(--ink); font-weight:700}
+body.watch .side,body.watch .under,body.watch .top p{display:none}
+body.watch .top h1{flex:1}
+body.watch main{grid-template:"play" minmax(0,1fr) / minmax(0,1fr)}
+@media(max-width:900px){
+  html,body{height:auto}
+  .top p{display:none} .top h1{flex:1}
+  main{display:flex; flex-direction:column; padding-inline:12px}
+  .play{order:0} .side{order:1} .under{order:2; grid-template-columns:minmax(0,1fr)}
+  .room{padding-inline:0}
+  .roster{flex:none; max-height:330px} .top{gap:8px; padding-inline:12px} .top .quiet{padding-inline:9px} .card{max-height:280px}
+  .ctl{flex-wrap:wrap} .go{flex:1 1 100%} #status{flex:1 1 100%; order:-1; min-height:2.6em}
+  .ctl .quiet{flex:1}
+  .tag{font-size:15px; top:6px; padding:3px 7px} .tag.l{left:6px} .tag.r{right:6px}
+  .duel{top:5px; width:96%; font-size:17px; gap:5px} .duel em{font-size:18px} .next{font-size:15px; left:6px; bottom:6px}
+  .frame.dueling .tag{display:none}
+}
+@media(prefers-reduced-motion:reduce){.shout.pop,.frame.shake{animation:none}}
 </style>
 </head>
 <body>
-<header>
-  <div><h1>PLAZA <b>PICKER</b></h1><div class="sub">Twilight draw on the wizard-tower plaza. Add names, pick a mode, let the plaza decide.</div></div>
-  <span class="badge">LIVE PLAZA</span>
+<header class="top">
+  <h1>Plaza Picker</h1>
+  <p>Add names. Tiny fighters decide who gets picked.</p>
+  <button class="quiet" id="soundBtn" aria-pressed="true">Sound on</button>
+  <button class="quiet" id="watchBtn" aria-pressed="false">Full screen</button>
 </header>
-<div class="layout">
-  <aside>
-    <h2>1 · NAMES</h2>
-    <div class="row"><input id="nameInput" placeholder="Type a name, Enter to add" autocomplete="off"><button id="addBtn">ADD</button></div>
-    <div class="row" style="margin-top:8px"><button class="ghost" id="sampleBtn" style="flex:1">Sample 8</button><button class="ghost" id="clearBtn" style="flex:1">Clear</button></div>
-    <textarea id="pasteBox" rows="3" placeholder="Or paste a list — one per line, or comma-separated"></textarea>
-    <button class="ghost" id="pasteBtn" style="width:100%">LOAD PASTED LIST</button>
+<main>
+  <section class="side" aria-label="Setup">
+    <form class="add" id="addForm">
+      <input id="nameInput" aria-label="Name to add" placeholder="Type a name" autocomplete="off" aria-describedby="addTip">
+      <button>Add</button>
+    </form>
+    <p class="tip" id="addTip">Got a list? Paste it here and every name is added.</p>
+    <div class="bar-head"><h2 id="count">Names</h2><button class="link" id="sampleBtn">Use samples</button><button class="link" id="clearBtn">Clear</button></div>
     <ul class="roster" id="roster"></ul>
-    <h2>2 · HOW TO DRAW</h2>
-    <div class="row" id="modeRow">
-      <button class="mode on" data-mode="ffa"><b>FFA DRAW</b><small>Last fighter standing is the pick</small></button>
-      <button class="mode ghost" data-mode="bracket"><b>BRACKET</b><small>One duel at a time, loser is out</small></button>
-      <button class="mode ghost" data-mode="gauntlet"><b>GAUNTLET</b><small>One champion, challengers in a line</small></button>
+    <fieldset class="modes" id="modes"><legend>How to draw</legend></fieldset>
+  </section>
+  <section class="play" aria-label="The plaza">
+    <div class="room" id="room">
+      <div class="frame" id="stageFrame">
+        <iframe id="live" src="stage.html" title="Living plaza" tabindex="-1"></iframe>
+        <canvas id="stage" width="960" height="540"></canvas>
+        <div class="hud" aria-hidden="true">
+          <div class="tag l" id="tagL"></div><div class="tag r" id="tagR"></div>
+          <div class="duel" id="duel" hidden>
+            <div class="a"><img class="pic" alt=""><span></span><i><u></u></i></div><em>vs</em>
+            <div class="b"><span></span><img class="pic" alt=""><i><u></u></i></div>
+          </div>
+          <div class="shout" id="shout" hidden><small></small><strong></strong></div>
+          <div class="next" id="next" hidden></div>
+        </div>
+      </div>
     </div>
-    <div class="cast">
-      <span style="--c:#d98bb0"><i></i>Wizard</span>
-      <span style="--c:#7fb2ff"><i></i>Knight</span>
-      <span style="--c:#ff4d6d"><i></i>Rogue</span>
-      <span style="--c:#3ddc84"><i></i>Archer</span>
-      <span style="--c:#f2ecff"><i></i>Lancer</span>
-      <span style="--c:#38d6c8"><i></i>Mystic</span>
-      <span style="--c:#ff9a2e"><i></i>Monk</span>
-      <span style="--c:#b5713c"><i></i>Berserker</span>
+    <div class="ctl" id="ctl">
+      <button class="go" id="startBtn" disabled>Start the draw</button>
+      <p id="status" role="status"></p>
+      <button class="quiet" id="autoBtn" aria-pressed="false" title="Start each round by itself">Auto-play</button>
+      <button class="quiet" id="speedBtn" title="How fast the fights run">Speed 1×</button>
+      <button class="quiet" id="resetBtn" title="Start over with the same names">Start over</button>
     </div>
-    <p class="hint" id="modeDesc"></p>
-    <p class="hint">Combat is chance. Class is costume, rolled once per run and kept until that run ends.</p>
-  </aside>
-  <main class="stage-wrap">
-    <div id="status">Add names, then hit the big button.</div>
-    <div id="pickedBar"></div>
-    <div class="stage-frame" id="stageFrame">
-      <iframe id="live" src="stage.html" title="Living plaza"></iframe>
-      <canvas id="stage" width="960" height="540"></canvas>
-    </div>
-    <div class="row" style="margin-top:12px">
-      <button class="big" id="startBtn" disabled>⚔ START BATTLE</button>
-      <button class="ghost" id="watchBtn">📺 WATCH MODE</button>
-      <button class="ghost" id="resetBtn">RESET</button>
-      <button class="ghost" id="speedBtn">SPEED: 1×</button>
-      <button class="ghost" id="soundBtn">🔊 SOUND: ON</button>
-    </div>
-    <h2 style="margin-top:16px">BATTLE LOG</h2>
-    <div id="log"></div>
-  </main>
-</div>
+  </section>
+  <section class="under" aria-label="What happened">
+    <div class="card"><h2 id="resultsHead">Picked so far</h2><ol id="results"></ol></div>
+    <div class="card"><h2>Play by play</h2><div id="log"></div></div>
+  </section>
+</main>
 <script>
 'use strict';
 const $=s=>document.querySelector(s);
 const canvas=$('#stage'), ctx=canvas.getContext('2d');
 const stageFrame=$('#stageFrame'), liveFrame=$('#live');
-let live=false;
-window.addEventListener('message',(e)=>{
-  const d=e.data; if(!d||typeof d!=='object') return;
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let live=false, view={cell:2, x:240, y:135};
+window.addEventListener('message',e=>{
+  const d=e.data; if(e.source!==liveFrame.contentWindow||!d||typeof d!=='object') return;
   if(d.type==='plaza-ready'){ live=true; stageFrame.classList.add('live'); }
-  if(d.type==='plaza-key' && d.key==='act') primaryAction();
+  if(d.type==='plaza-view') view=d;
+  if(d.type==='plaza-key'&&d.key==='act') primaryAction();
 });
 const W=960, H=540, CX=480, CY=335, RX=395, RY=138;
 const rand=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.floor(Math.random()*a.length)];
-/* Everything that decides a draw uses this seeded generator and a fixed timestep,
+
+/* ==== Chance ====
+   Everything that decides a draw uses this seeded generator and a fixed timestep,
    so a seed replays exactly. rand/pick above are for looks only. */
 const STEP=1/60;
 let rngState=crypto.getRandomValues(new Uint32Array(1))[0], simT=0, simDebt=0;
@@ -174,30 +220,359 @@ function shuffle(a){ // Fisher-Yates: every order equally likely
   for(let i=r.length-1;i>0;i--){ const j=Math.floor(simRandom()*(i+1)); [r[i],r[j]]=[r[j],r[i]]; }
   return r;
 }
-// Everyone has 100 HP. Ranges are in canvas px.
-const RANGED=150, MELEE=38, LANCE=48, REACH_SLACK=12, MAX_HP=100;
+
+/* ==== Tuning ==== distances are in canvas px (960 wide), times in seconds */
+const MAX_HP=100, RANGED=150, MELEE=56, LANCE=72, REACH_SLACK=12, BODY_GAP=52;
+const INTRO=2.1, KO_TIME=1.3, WALK_SPEED=210, CHAMPION_HEAL=40, AUTO_WAIT=3.2, MAX_NAME=24;
+const PACE={ffa:.3, bracket:.5, gauntlet:.5};            // share of class damage that lands: lower is a longer fight
+const RANGED_EDGE={ffa:.93, bracket:1.08, gauntlet:1.08}; // archers and casters thrive in a crowd and struggle alone: this evens it out
+const BOUNDS={left:170, right:W-170, top:305, bottom:H-46};
 const CLASSES=[
-  {id:'wizard',   name:'Wizard',   color:'#d98bb0', weapon:'staff',  ranged:true,  range:RANGED, dmg:[12,18], cd:[.7,1.1],  speed:105, head:'hat'},
-  {id:'knight',   name:'Knight',   color:'#7fb2ff', weapon:'sword',  ranged:false, range:MELEE,  dmg:[16,24], cd:[.9,1.3],  speed:100, head:'helm'},
-  {id:'rogue',    name:'Rogue',    color:'#ff4d6d', weapon:'dagger', ranged:false, range:MELEE,  dmg:[9,15],  cd:[.5,.9],   speed:130, head:'hood'},
-  {id:'archer',   name:'Archer',   color:'#3ddc84', weapon:'bow',    ranged:true,  range:RANGED, dmg:[12,18], cd:[.7,1.1],  speed:105, head:'hair'},
-  {id:'lancer',   name:'Lancer',   color:'#f2ecff', weapon:'lance',  ranged:false, range:LANCE,  dmg:[14,20], cd:[.8,1.2],  speed:110, head:'hair'},
-  {id:'mystic',   name:'Mystic',   color:'#38d6c8', weapon:'orb',    ranged:true,  range:RANGED, dmg:[13,19], cd:[.8,1.2],  speed:95,  head:'hair'},
-  {id:'monk',     name:'Monk',     color:'#ff9a2e', weapon:'fists',  ranged:false, range:MELEE,  dmg:[10,16], cd:[.5,.9],   speed:125, head:'bald'},
-  {id:'berserker',name:'Berserker',color:'#b5713c', weapon:'axes',   ranged:false, range:MELEE,  dmg:[18,26], cd:[1.1,1.5], speed:90,  head:'hair'},
+  {id:'wizard',   name:'Wizard',   color:'#e79cc0', ranged:true,  range:RANGED, dmg:[12.8,19.8], cd:[.7,1.1],  speed:105, head:'hat',  weapon:'staff', kos:["'s spell flattens ","'s fireball finds "]},
+  {id:'knight',   name:'Knight',   color:'#8fbcff', ranged:false, range:MELEE,  dmg:[19,28], cd:[.9,1.3],  speed:100, head:'helm', weapon:'sword', kos:[' cuts down ',"'s sword drops "]},
+  {id:'rogue',    name:'Rogue',    color:'#ff7d93', ranged:false, range:MELEE,  dmg:[11.5,19.5],  cd:[.5,.9],   speed:130, head:'hood', weapon:'dagger',kos:[' gets behind ',"'s dagger finishes "]},
+  {id:'archer',   name:'Archer',   color:'#62e39d', ranged:true,  range:RANGED, dmg:[13,20], cd:[.7,1.1],  speed:105, head:'hair', weapon:'bow',   kos:["'s arrow drops ",' picks off ']},
+  {id:'lancer',   name:'Lancer',   color:'#ffd9df', ranged:false, range:LANCE,  dmg:[17.5,24.5], cd:[.8,1.2],  speed:110, head:'hair', weapon:'lance', kos:[' runs through ',"'s lance topples "]},
+  {id:'mystic',   name:'Mystic',   color:'#5fe3d6', ranged:true,  range:RANGED, dmg:[14.5,21.5], cd:[.8,1.2],  speed:95,  head:'hair', weapon:'orb',   kos:["'s orb swallows ",' hexes ']},
+  {id:'monk',     name:'Monk',     color:'#ffb15c', ranged:false, range:MELEE,  dmg:[11.5,18.5], cd:[.5,.9],   speed:125, head:'bald', weapon:'fists', kos:[' knocks out ',"'s fists floor "]},
+  {id:'berserker',name:'Berserker',color:'#e0a070', ranged:false, range:MELEE,  dmg:[23,33], cd:[1.1,1.5], speed:90,  head:'hair', weapon:'axes',  kos:["'s axes fell ",' bowls over ']},
 ];
 const MODES={
-  ffa:     {title:'FFA DRAW — last standing is the pick', desc:'Every remaining name enters the plaza. Last fighter standing = one pick, removed from the pool. Draw again from the rest (losers return) until one name is left.'},
-  bracket: {title:'1v1 BRACKET', desc:'Two random fighters duel; the loser is eliminated, the winner waits for the next round. One final champion only — no repeated draws.'},
-  gauntlet:{title:'CHAMPION GAUNTLET', desc:'One random champion defends against challengers, one at a time. Champion heals 40% between rounds. A challenger win dethrones them.'},
+  ffa:     {title:'Free-for-all', desc:'Everyone fights. The last one standing is picked, then the rest go again.', results:'Picked so far', none:'The first name picked shows up here.'},
+  bracket: {title:'Bracket',      desc:'One-on-one knockout. Win and you go through. One champion.', results:'Duels', none:'Duel results show up here.'},
+  gauntlet:{title:'Gauntlet',     desc:'One champion faces everyone in turn. Beat the champion to take over.', results:'Challenges', none:'Each challenge shows up here.'},
 };
-let names=['Alex','Maya','Jordan','Priya','Sam','Taylor','Riley','Casey'];
-let mode='ffa', speed=1, soundOn=true, audioCtx=null;
-let pool=null, picked=[], battle=null;
-let classByName={}; // name -> class id, rolled once per run, kept until the mode run completes
-let runDone=false;  // true once a full run (all picks / champion) finishes; next start re-rolls classes
-window.PLAZA_DEBUG={ seed(n){ rngState=n>>>0; simT=0; }, get spritesReady(){ return Object.values(CLASS_SPRITES).every(c=>c.ready); }, get classByName(){ return classByName; }, get runDone(){ return runDone; } };
-let particles=[], floats=[], projectiles=[], winnerBanner=null, lastT=performance.now();
+const SAMPLE=['Alex','Maya','Jordan','Priya','Sam','Taylor','Riley','Casey'];
+
+/* ==== State ==== */
+let names=[...SAMPLE], undoNames=null, mode='ffa', speed=1, auto=false, autoT=0;
+let classByName={};            // dealt once per run, so a name keeps its class until the run ends
+let actors=new Map();          // name -> the figure standing in the plaza
+let pool=null, picked=[], battle=null, runDone=false, roundNo=0;
+let particles=[], floats=[], projectiles=[], slowT=0, lastT=performance.now(), shoutT=0;
+window.PLAZA_DEBUG={ seed(n){ rngState=n>>>0; simT=0; }, get spritesReady(){ return Object.values(CLASS_SPRITES).every(c=>c.ready); }, get classByName(){ return classByName; } };
+
+/* ==== Names and classes ==== */
+// Draws track fighters by name, so repeats get a number: Sam, Sam 2, Sam 3.
+function uniqueName(name, taken){
+  if(!taken.includes(name)) return name;
+  let n=2; while(taken.includes(`${name} ${n}`)) n++;
+  return `${name} ${n}`;
+}
+function dealClasses(){ // keeps the classes already dealt; new names draw from the least used ones
+  const used=Object.fromEntries(CLASSES.map(c=>[c.id,0])), kept={};
+  for(const n of names) if(classByName[n]){ kept[n]=classByName[n]; used[kept[n]]++; }
+  for(const n of shuffle(names)) if(!kept[n]){
+    const low=Math.min(...Object.values(used)), id=shuffle(CLASSES.filter(c=>used[c.id]===low))[0].id;
+    kept[n]=id; used[id]++;
+  }
+  classByName=kept;
+}
+const classOf=n=>CLASSES.find(c=>c.id===classByName[n]);
+function makeActor(name){
+  const c=classOf(name), side=Math.random()<.5?-1:1;
+  return {name, cls:c, color:c.color, x:CX+side*rand(330,470), y:rand(330,470), hx:CX, hy:CY, hp:MAX_HP, max:MAX_HP, facing:-side,
+    phase:roll(0,6), wander:roll(0,6.28), speed:c.speed*roll(.92,1.08), cooldown:0, attackT:0, flash:0, hurtT:0, healT:0, koT:0, moving:false, alive:true, role:'watch', cheer:false};
+}
+const byName=n=>actors.get(n);
+const fightersNow=()=>battle?battle.names.map(byName):[];
+function fightLive(){ return !!battle&&battle.phase!=='over'; }
+
+/* ==== Where people stand ==== */
+function crowdScale(n){ return n<=10?1:n<=16?.86:n<=26?.72:.6; }
+let bodySize=1;
+function standTogether(list){ // the whole group facing the viewer, before a run
+  const n=list.length, cols=Math.min(n,Math.max(4,Math.ceil(Math.sqrt(n*2.4)))), rows=Math.ceil(n/cols);
+  bodySize=crowdScale(n);
+  list.forEach((name,i)=>{
+    const r=Math.floor(i/cols), inRow=r===rows-1?n-r*cols:cols, a=byName(name);
+    a.role='watch'; a.hx=CX+((i%cols)-(inRow-1)/2)*Math.min(104,560/Math.max(1,cols-1))+(r%2&&inRow===cols?18:0); a.hy=(rows===1?410:350+r*(130/(rows-1)));
+    a.face=a.hx<CX?1:-1;
+  });
+}
+function standAround(list){ // waiting their turn on the rim, left and right of the fight
+  list.forEach((name,i)=>{
+    const ring=Math.floor(i/12), k=i%12, side=k%2?1:-1, t=(Math.floor(k/2)-2)*.27, a=byName(name);
+    a.role='watch'; a.hx=CX+side*Math.cos(t)*RX*(.96+ring*.13); a.hy=CY+24+Math.sin(t)*RY*1.05; a.face=-side;
+  });
+}
+function standInRing(list){ // evenly spaced, in random order: nobody starts cornered
+  const off=roll(0,6.28);
+  bodySize=crowdScale(list.length);
+  list.forEach((name,i)=>{
+    const t=off+i/list.length*Math.PI*2, a=byName(name);
+    a.hx=CX+Math.cos(t)*290; a.hy=408+Math.sin(t)*82; a.face=a.hx<CX?1:-1;
+  });
+}
+function bringBack(name){ // knocked-out fighters walk back in from the edge
+  const a=byName(name);
+  if(!a.alive){ const side=Math.random()<.5?-1:1; a.x=CX+side*rand(430,520); a.y=rand(340,470); }
+  Object.assign(a,{alive:true, koT:0, hp:MAX_HP, hurtT:0, flash:0, attackT:0, cheer:false});
+}
+
+/* ==== Runs and rounds ==== */
+function newRun(){ pool=null; picked=[]; battle=null; runDone=false; roundNo=0; autoT=0; slowT=0; particles=[]; floats=[]; projectiles=[]; clearShout(); $('#results').replaceChildren(); $('#log').replaceChildren(); }
+function resetAll(msg, keepClasses){
+  newRun(); if(!keepClasses) classByName={};
+  dealClasses();
+  const old=actors; actors=new Map();
+  for(const n of names){ const o=old.get(n), a=makeActor(n); if(o&&o.alive&&o.role!=='gone'){ a.x=o.x; a.y=o.y; } actors.set(n,a); }
+  standTogether(names); renderRoster(); renderResults();
+  setButton(names.length<2?'Add two names to start':'Start the draw', names.length>=2);
+  setStatus(names.length<2?'You need at least two names.':msg||`${names.length} fighters are ready. It's all down to luck.`);
+  note('Nothing yet. Every knockout will be written down here.');
+}
+function setMode(m){
+  mode=m; const r=$(`#modes input[value=${m}]`); if(r) r.checked=true;
+  $('#resultsHead').textContent=MODES[m].results; resetAll();
+}
+function primaryAction(){
+  if($('#startBtn').disabled) return; // Space and the stage obey the button: no skipping a live fight
+  startBattle();
+}
+function startBattle(){
+  if(names.length<2||fightLive()) return;
+  autoT=0; clearShout();
+  if(runDone) resetAll();          // the last run is finished: fresh classes, clean slate
+  if(!roundNo) $('#log').replaceChildren();
+  if(pool===null){ pool=shuffle(names); if(mode==='gauntlet') battle={champion:pool.pop()}; }
+  roundNo++; projectiles=[]; floats=[];
+  if(mode==='ffa') startFFA(); else startDuel();
+  for(const a of fightersNow()){ a.role='fight'; a.cooldown=roll(.2,.7); }
+  battle.phase='intro'; battle.t=INTRO;
+  setButton('Fight in progress',false); renderRoster(); sound('ready');
+}
+function startFFA(){
+  battle={names:shuffle(pool), phase:'intro'};
+  for(const n of picked) if(byName(n).role!=='gone') byName(n).role='leave';
+  battle.names.forEach(bringBack); standInRing(battle.names);
+  head(roundNo===1?'The first draw':`Draw ${roundNo}`);
+  say(`${battle.names.length} fighters step up.`);
+  setStatus('Last one standing gets picked.');
+}
+function startDuel(){
+  let a,b;
+  if(mode==='bracket'){ a=pool.pop(); b=pool.pop(); bringBack(a); bringBack(b); }
+  else { a=battle.champion; b=pool.pop(); bringBack(b); byName(a).cheer=false; }
+  const champion=mode==='gauntlet'?a:null;
+  battle={names:[a,b], champion, phase:'intro'}; bodySize=1;
+  const A=byName(a), B=byName(b);
+  A.hx=CX-170; B.hx=CX+170; A.hy=B.hy=420; A.face=1; B.face=-1;
+  standAround(pool);
+  const final=mode==='bracket'&&!pool.length;
+  head(mode==='gauntlet'?`Challenge ${roundNo}`:final?'The final':`Duel ${roundNo}`);
+  if(champion) say(nm(b),' the ',B.cls.name.toLowerCase(),' challenges ',nm(a),roundNo===1?', the first champion.':'.');
+  else say(nm(a),' the ',A.cls.name.toLowerCase(),' meets ',nm(b),' the ',B.cls.name.toLowerCase(),'.');
+  setStatus(champion?`${b} wants ${a}'s crown.`:final?'The winner takes the whole thing.':'Winner goes through. Loser is out.');
+}
+function knockout(src,tgt){
+  tgt.alive=false; tgt.koT=0; slowT=.08; sound('ko'); shake();
+  say(nm(src.name),pick(src.cls.kos),nm(tgt.name),'.');
+  renderRoster();
+  const left=fightersNow().filter(f=>f.alive);
+  if(left.length===1) finish(left[0]);
+  else if(left.length===2&&battle.names.length>3) say('Down to two: ',nm(left[0].name),' and ',nm(left[1].name),'.');
+}
+function finish(w){
+  const loser=fightersNow().find(f=>f!==w), hp=Math.max(1,Math.ceil(w.hp));
+  battle.phase='over'; slowT=.75; projectiles=[]; w.attackT=0;
+  battle.t=0; w.hx=CX; w.hy=390; w.face=1; w.cheer=true;
+  const close=hp<=15?` Only ${hp} health left.`:'';
+  if(mode==='ffa'){
+    picked.push(w.name); pool=pool.filter(n=>n!==w.name); addResult(picked.length,w.name);
+    won(nm(w.name),' is the last one standing.',close);
+    shout(picked.length===1?'First pick':`Pick ${picked.length}`,w.name);
+    if(pool.length===1){
+      const last=pool[0]; picked.push(last); addResult(picked.length,last,'last name left'); runDone=true;
+      say(nm(last),' is the only name left and goes last.');
+      setStatus(`${w.name} is picked. ${last} goes last, and that's everyone.`);
+    } else setStatus(`${w.name} is picked. ${pool.length} names still to go.`);
+    setButton(runDone?'New draw':`Draw the next name`,true);
+  } else {
+    won(nm(w.name),' beats ',nm(loser.name),'.',close); addResult(roundNo,w.name,`beat ${loser.name}`);
+    if(mode==='bracket') pool.unshift(w.name); // duels pop from the end, so winners wait out the round
+    runDone=mode==='bracket'?pool.length===1:!pool.length;
+    if(runDone){ shout('Champion',w.name); setStatus(`${w.name} wins it all.`); won(nm(w.name),' is the champion.'); setButton('New draw',true); }
+    else if(mode==='bracket'){ shout('Goes through',w.name); setStatus(`${w.name} goes through. ${loser.name} is out.`); setButton('Next duel',true); }
+    else {
+      const took=battle.champion!==w.name; battle.champion=w.name;
+      shout(took?'New champion':'Still champion',w.name);
+      setStatus(took?`${w.name} takes the crown from ${loser.name}.`:`${w.name} holds on and heals ${CHAMPION_HEAL}.`);
+      if(!took){ w.hp=Math.min(w.max,w.hp+CHAMPION_HEAL); w.healT=.9; }
+      setButton('Next challenger',true);
+    }
+  }
+  renderRoster(); confetti(runDone?160:70); sound(runDone?'champion':'win');
+  autoT=auto&&!runDone?AUTO_WAIT:0;
+}
+
+/* ==== The fight ==== */
+function dealDamage(src,tgt,dmg){
+  if(!tgt.alive||!battle||battle.phase!=='fight') return; // late shots can't hurt a winner
+  tgt.hp=Math.max(0,tgt.hp-dmg); tgt.flash=.12; tgt.hurtT=.5;
+  floats.push({x:tgt.x,y:tgt.y-58*bodySize,dir:src.x<tgt.x?1:-1,text:String(Math.round(dmg)),life:.9,big:dmg>src.cls.dmg[1]*PACE[mode]*.93});
+  for(let i=0;i<8;i++) particles.push({x:tgt.x+rand(-8,8),y:tgt.y-36,vx:rand(-110,110),vy:rand(-140,-30),life:rand(.3,.6),color:pick([src.color,'#fff6d0','#ffd23f']),size:rand(3,5),grav:260});
+  sound(src.cls.ranged?'zap':'hit');
+  if(tgt.hp<=0) knockout(src,tgt);
+}
+function attack(src,tgt){
+  src.attackT=.35; const dmg=roll(src.cls.dmg[0],src.cls.dmg[1])*PACE[mode]*(src.cls.ranged?RANGED_EDGE[mode]:1);
+  if(src.cls.ranged){ projectiles.push({x:src.x+src.facing*28*bodySize, y:src.y-48*bodySize, tx:tgt.x, ty:tgt.y-40*bodySize, dmg, src, tgt, speed:420, kind:{bow:'arrow',orb:'wisp'}[src.cls.weapon]||'orb'}); sound('shoot'); }
+  else dealDamage(src,tgt,dmg);
+}
+function keepIn(f){
+  const nx=(f.x-CX)/RX, ny=(f.y-CY-30)/(RY+12), r=Math.hypot(nx,ny);
+  if(r>1){ f.x=CX+nx/r*RX*.99; f.y=CY+30+ny/r*(RY+12)*.99; }
+  f.x=Math.max(BOUNDS.left,Math.min(BOUNDS.right,f.x)); f.y=Math.max(BOUNDS.top,Math.min(BOUNDS.bottom,f.y));
+}
+function walkHome(a,dt){
+  const dx=a.hx-a.x, dy=a.hy-a.y, d=Math.hypot(dx,dy), step=WALK_SPEED*(battle?.phase==='intro'?1.5:1)*dt;
+  a.moving=d>3;
+  if(d<=step||d<=3){ a.x=a.hx; a.y=a.hy; a.facing=a.face||a.facing; } else { a.x+=dx/d*step; a.y+=dy/d*step; if(Math.abs(dx)>2) a.facing=dx>0?1:-1; }
+}
+function update(dt){
+  simT+=dt;
+  particles=particles.filter(p=>(p.life-=dt)>0); floats=floats.filter(f=>(f.life-=dt)>0);
+  for(const p of particles){ p.x+=p.vx*dt; p.y+=p.vy*dt; if(p.grav) p.vy+=p.grav*dt; }
+  const fighting=battle?.phase==='fight';
+  for(const a of actors.values()){
+    if(!a.alive){ a.koT+=dt; continue; }
+    a.healT=Math.max(0,a.healT-dt); a.flash=Math.max(0,a.flash-dt); a.hurtT=Math.max(0,a.hurtT-dt); a.attackT=Math.max(0,a.attackT-dt);
+    if(a.role==='leave'){ a.cheer=false; a.hx=CX; a.hy=H+130; if(a.y>=H+120) a.role='gone'; }
+    if(!(fighting&&a.role==='fight')) walkHome(a,dt);
+  }
+  if(battle?.phase==='intro'){
+    const before=battle.t; battle.t-=dt;
+    if(before>1.5&&battle.t<=1.5) shout('','Ready',1.5);
+    if(battle.t<=0){ battle.phase='fight'; for(const f of fightersNow()){ f.x=f.hx; f.y=f.hy; f.moving=false; } shout('','Fight!',.8); sound('fight'); }
+    return;
+  }
+  if(battle?.phase==='over'){ // the others come back in to watch the winner, ready for their own turn
+    const before=battle.t; battle.t+=dt;
+    if(mode==='ffa'&&!runDone&&before<1.2&&battle.t>=1.2){ pool.forEach(bringBack); for(const n of pool) byName(n).role='watch'; standAround(pool); renderRoster(); }
+    if(mode==='ffa'&&runDone&&before<3&&battle.t>=3){ picked.forEach(bringBack); standTogether(picked); shout('','The full order'); renderRoster(); }
+  }
+  if(!fighting) return;
+  const all=fightersNow(), slack=REACH_SLACK*bodySize;
+  for(const f of all){
+    if(!f.alive) continue;
+    if(battle.phase!=='fight') return;
+    f.moving=false;
+    const others=all.filter(o=>o!==f&&o.alive), away=o=>Math.hypot(o.x-f.x,o.y-f.y);
+    const tgt=others.reduce((m,o)=>away(o)<away(m)?o:m), dist=away(tgt)||1, reach=f.cls.range*bodySize;
+    f.facing=tgt.x>=f.x?1:-1;
+    if(dist>reach+slack/2){
+      f.moving=true;
+      const wx=Math.sin(simT/.42+f.phase)*28, wy=Math.cos(simT/.52+f.wander)*20;
+      f.x+=((tgt.x-f.x)/dist*f.speed+wx)*dt; f.y+=((tgt.y-f.y)/dist*f.speed+wy)*dt;
+    }
+    for(const o of others){ // shoulder room, so nobody fights inside somebody else
+      const d=away(o)||1, gap=BODY_GAP*bodySize;
+      if(d<gap){ const k=(gap-d)*6*dt; f.x-=(o.x-f.x)/d*k; f.y-=(o.y-f.y)/d*k; }
+    }
+    keepIn(f);
+    f.cooldown-=dt;
+    if(dist<=reach+slack&&f.cooldown<=0){ f.cooldown=roll(f.cls.cd[0],f.cls.cd[1]); attack(f,tgt); }
+  }
+  for(const p of [...projectiles]){
+    const dx=p.tx-p.x, dy=p.ty-p.y, d=Math.hypot(dx,dy)||1, step=p.speed*dt;
+    p.x+=dx/d*step; p.y+=dy/d*step;
+    if(step>=d){ projectiles=projectiles.filter(q=>q!==p); dealDamage(p.src,p.tgt,p.dmg); }
+  }
+}
+function confetti(n){
+  if(calm) return;
+  for(let i=0;i<n;i++) particles.push({x:CX+rand(-40,40),y:300,vx:rand(-260,260),vy:rand(-300,20),life:rand(.9,2),color:pick(['#ffd23f','#ff7d93','#62e39d','#5fe3d6','#f6f1ff']),size:rand(3,7),grav:330});
+}
+
+/* ==== Words on the page ==== names are always set as text, never as HTML */
+const el=(tag,cls,...kids)=>{ const e=document.createElement(tag); if(cls) e.className=cls; e.append(...kids); return e; };
+function nm(n){ const b=el('b','',n); b.style.setProperty('--c',classOf(n)?.color||'inherit'); return b; }
+function line(cls,parts){ const box=$('#log'), low=box.scrollHeight-box.scrollTop-box.clientHeight<40; box.append(el('p',cls,...parts)); if(low||cls) box.scrollTop=box.scrollHeight; }
+const say=(...p)=>line('',p), won=(...p)=>line('win',p), head=t=>line('head',[t]), note=t=>$('#log').replaceChildren(el('p','none',t));
+function setStatus(t){ $('#status').textContent=t; }
+function setButton(t,on){ const b=$('#startBtn'); b.textContent=t; b.disabled=!on; }
+function shout(small,big,secs=0){
+  const s=$('#shout'); s.hidden=false; s.children[0].textContent=small; s.children[1].textContent=big; s.classList.toggle('long',big.length>11);
+  s.classList.remove('pop'); void s.offsetWidth; s.classList.add('pop'); shoutT=secs;
+}
+function clearShout(){ $('#shout').hidden=true; shoutT=0; }
+function shake(){ if(calm) return; stageFrame.classList.remove('shake'); void stageFrame.offsetWidth; stageFrame.classList.add('shake'); }
+const faces={};
+function face(id){ // head and shoulders cut from the idle sheet
+  if(faces[id]) return faces[id];
+  const set=CLASS_SPRITES[id]; if(!set.ready) return '';
+  const d=set.actions.idle, c=document.createElement('canvas'); c.width=c.height=38;
+  c.getContext('2d').drawImage(d.img,d.anchor[0]-19+(FACE_SHIFT[id]||0),d.anchor[1]-(FACE_TOP[id]||78),38,38,0,0,38,38);
+  return faces[id]=c.toDataURL();
+}
+const FACE_TOP={wizard:72,knight:70,rogue:78,archer:78,lancer:75,mystic:75,monk:73,berserker:77}, FACE_SHIFT={wizard:-4,knight:1,rogue:-4,archer:3};
+function portrait(n){ const c=classOf(n), i=el('img','pic'); i.alt=''; i.src=face(c.id)||'data:,'; i.style.setProperty('--c',`color-mix(in srgb, ${c.color} 45%, #1d1440)`); return i; }
+function renderRoster(){
+  $('#count').textContent=names.length===1?'1 name':`${names.length} names`;
+  $('#clearBtn').textContent=undoNames&&!names.length?'Undo clear':'Clear';
+  $('#clearBtn').hidden=!names.length&&!undoNames;
+  const rows=names.map((n,i)=>{
+    const a=byName(n), c=classOf(n), at=picked.indexOf(n);
+    const out=mode!=='ffa'?roundNo>0&&!a.alive:battle?.phase!=='over'&&!a.alive;
+    const x=el('button'); x.type='button'; x.setAttribute('aria-label',`Remove ${n}`); x.dataset.i=i;
+    x.innerHTML='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg>';
+    return el('li',at>=0?'picked':out?'out':'',portrait(n),el('div','',el('b','',n),el('small','',at>=0?`Picked ${at+1} of ${names.length}`:battle?.champion===n&&mode==='gauntlet'?`${c.name}, champion`:c.name)),x);
+  });
+  $('#roster').replaceChildren(...(rows.length?rows:[el('li','none','No names yet. Add some above, or use the samples.')]));
+}
+function renderResults(){ if(!$('#results').children.length) $('#results').replaceChildren(el('li','none',MODES[mode].none)); }
+function addResult(n,name,extra){
+  const list=$('#results'); list.querySelector('.none')?.remove();
+  list.append(el('li','',el('span','n',String(n)),portrait(name),el('span','',name,' ',extra?el('small','',extra):''))); list.scrollTop=list.scrollHeight;
+}
+function renderHud(){
+  const f=fightersNow(), up=f.filter(a=>a.alive).length, duel=f.length===2&&mode!=='ffa'&&battle.phase!=='over';
+  const set=(s,t)=>{ const e=$(s); if(e.textContent!==t) e.textContent=t; e.hidden=!t; };
+  set('#tagL',MODES[mode].title);
+  set('#tagR',mode==='ffa'&&f.length&&battle.phase!=='over'?`${up} of ${f.length} standing`:'');
+  const q=mode==='gauntlet'&&roundNo&&!runDone?[...pool].reverse():[];
+  set('#next',q.length?`Next up: ${q.slice(0,5).join(', ')}${q.length>5?` and ${q.length-5} more`:''}`:'');
+  $('#duel').hidden=!duel; stageFrame.classList.toggle('dueling',duel);
+  if(duel) for(const [i,k] of [[0,'.a'],[1,'.b']]){
+    const box=$('#duel '+k), a=f[i], s=box.querySelector('span'), bar=box.querySelector('u'), img=box.querySelector('img'), src=face(a.cls.id);
+    if(s.textContent!==a.name) s.textContent=a.name; if(src&&img.src!==src) img.src=src; img.style.setProperty('--c',`color-mix(in srgb, ${a.color} 45%, #1d1440)`);
+    bar.style.width=a.hp/a.max*100+'%'; bar.style.background=hpColor(a);
+  }
+}
+const hpColor=a=>a.hp>50?'#4fd987':a.hp>25?'#ffd23f':'#ff5f7a';
+
+/* ==== Sound ==== small synthesised effects, nothing to download */
+let soundOn=true, ac=null, noise=null; const lastPlayed={};
+function tone(f0,f1,dur,type,vol,at=0){
+  const t=ac.currentTime+at, o=ac.createOscillator(), g=ac.createGain();
+  o.type=type; o.frequency.setValueAtTime(f0,t); o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0008,t+dur); o.connect(g).connect(ac.destination); o.start(t); o.stop(t+dur);
+}
+function hiss(freq,dur,vol,q=1){
+  const t=ac.currentTime, s=ac.createBufferSource(), f=ac.createBiquadFilter(), g=ac.createGain();
+  s.buffer=noise; f.type='bandpass'; f.frequency.value=freq; f.Q.value=q; g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0008,t+dur);
+  s.connect(f).connect(g).connect(ac.destination); s.start(t,Math.random()*.5,dur);
+}
+const SOUNDS={
+  hit(){ hiss(rand(700,1100),.08,.16); tone(rand(130,170),60,.1,'triangle',.12); },
+  zap(){ hiss(rand(1800,2600),.09,.08,3); tone(rand(300,380),120,.1,'triangle',.07); },
+  shoot(){ hiss(3200,.07,.04,2); },
+  ko(){ tone(240,45,.38,'sawtooth',.07); hiss(300,.25,.2); },
+  ready(){ tone(330,330,.12,'triangle',.09); tone(330,330,.12,'triangle',.09,.6); },
+  fight(){ tone(523,523,.1,'triangle',.11); tone(784,784,.28,'triangle',.11,.09); },
+  win(){ [523,659,784].forEach((f,i)=>tone(f,f,.22,'triangle',.1,i*.1)); },
+  champion(){ [523,523,523,659,784,1047].forEach((f,i)=>{ tone(f,f,i===5?.7:.2,'triangle',.11,i*.13); tone(f/2,f/2,.2,'square',.02,i*.13); }); },
+};
+function sound(k){
+  if(!soundOn) return; const now=performance.now(); if(now-(lastPlayed[k]||0)<45) return; lastPlayed[k]=now;
+  try{
+    if(!ac){ ac=new (window.AudioContext||window.webkitAudioContext)(); noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate); const d=noise.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; }
+    if(ac.state==='suspended') ac.resume(); SOUNDS[k]();
+  }catch(e){ soundOn=false; }
+}
+
+/* ==== Fallback art ==== used only when the browser has no WebGL2 */
 function seeded(i){ const x=Math.sin(i*127.1+311.7)*43758.5453; return x-Math.floor(x); }
 /* ---- precomputed scenery (deterministic, drawn once into arrays) ---- */
 const grassPatches=Array.from({length:1100},(_,i)=>({x:seeded(i)*W, y:seeded(i+1000)*H, s:2+Math.round(seeded(i+2000)*4), tone:seeded(i+3000)}));
@@ -228,260 +603,6 @@ const fieldBushes=Array.from({length:14},(_,i)=>{
   const a=seeded(i+25000)*Math.PI*2, r=1.1+seeded(i+26000)*0.18;
   return {x:CX+Math.cos(a)*RX*r, y:CY+Math.sin(a)*RY*r, r:9+Math.round(seeded(i+27000)*7)};
 });
-function beep(freq=200,dur=.07,type='square',vol=.05){
-  if(!soundOn) return;
-  try{ audioCtx??=new (window.AudioContext||window.webkitAudioContext)();
-    const o=audioCtx.createOscillator(), g=audioCtx.createGain();
-    o.type=type; o.frequency.value=freq; g.gain.setValueAtTime(vol,audioCtx.currentTime);
-    g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);
-    o.connect(g).connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime+dur);
-  }catch(e){}
-}
-function log(m){ const el=$('#log'); el.innerHTML+=`<div>${m}</div>`; el.scrollTop=el.scrollHeight; }
-function setStatus(t){ $('#status').textContent=t; }
-function renderPicked(){
-  $('#pickedBar').textContent = picked.length
-    ? `🏆 PICKS (in order): ${picked.map((n,i)=>`${i+1}. ${n}`).join('  ·  ')}${pool&&pool.length>1?`  —  ${pool.length} still in the pool`:''}` : '';
-}
-function renderRoster(){
-  $('#roster').innerHTML = names.map((n,i)=>{
-    const rolled=classByName[n] && CLASSES.find(k=>k.id===classByName[n]);
-    const dot=rolled?rolled.color:'#9a86c4';
-    const tag=rolled?`<em>${rolled.name}</em>`:'';
-    return `<li><span><span class="dot" style="background:${dot}"></span>${n}${tag}</span><button class="x" data-i="${i}">✕</button></li>`;
-  }).join('')||'<li class="empty">No names yet</li>';
-  document.querySelectorAll('#roster .x').forEach(b=>b.onclick=()=>{ names.splice(+b.dataset.i,1); resetAll('Roster changed — battle reset.'); });
-}
-// Draws track fighters by name, so repeats get a number: Sam, Sam 2, Sam 3.
-function uniqueName(name, taken){
-  if(!taken.includes(name)) return name;
-  let n=2; while(taken.includes(`${name} ${n}`)) n++;
-  return `${name} ${n}`;
-}
-function addName(){ const v=$('#nameInput').value.trim(); if(!v) return; names.push(uniqueName(v,names)); $('#nameInput').value=''; $('#nameInput').focus(); resetAll(); }
-$('#addBtn').onclick=addName;
-$('#nameInput').addEventListener('keydown',e=>{ if(e.key==='Enter') addName(); });
-$('#sampleBtn').onclick=()=>{ names=['Alex','Maya','Jordan','Priya','Sam','Taylor','Riley','Casey']; resetAll(); };
-$('#clearBtn').onclick=()=>{ names=[]; resetAll(); };
-$('#pasteBtn').onclick=()=>{ const vals=$('#pasteBox').value.split(/[\n,]+/).map(s=>s.trim()).filter(Boolean);
-  if(vals.length){ names=[]; for(const v of vals) names.push(uniqueName(v,names)); resetAll(`Loaded ${vals.length} names.`); } else log('Paste box was empty.'); };
-function makeFighter(name,x,y){
-  // Class is rolled once per run (assignClasses) and reused for every draw in that run.
-  const c = classByName[name] ? CLASSES.find(k=>k.id===classByName[name]) : CLASSES[names.indexOf(name)%CLASSES.length];
-  return {name, cls:c, color:c.color, x, y, hp:MAX_HP, max:MAX_HP, facing:1, phase:roll(0,6),
-    cooldown:roll(.2,.6), attackT:0, flash:0, hurtT:0, moving:false, alive:true, koT:0, healT:0, speed:c.speed*roll(.92,1.08), wander:roll(0,6.28)};
-}
-function assignClasses(){
-  // Balanced shuffled deck of classes, dealt to names — random, but every name
-  // keeps its class for the whole run until RESET / mode switch / next run.
-  classByName={};
-  const deck=[];
-  while(deck.length<names.length) deck.push(...shuffle(CLASSES.map(k=>k.id)));
-  names.forEach((n,i)=>classByName[n]=deck[i]);
-  log(`Classes rolled for this run: ${names.map(n=>`${n}=${classByName[n]}`).join(', ')}`);
-  renderRoster();
-}
-function inPlaza(x,y){ return Math.pow((x-CX)/RX,2)+Math.pow((y-CY)/RY,2) <= 1; }
-function plazaPoint(){
-  for(let tries=0;tries<40;tries++){
-    const a=roll(0,Math.PI*2), r=Math.sqrt(roll(.15,1));
-    const x=CX+Math.cos(a)*RX*r, y=CY+Math.sin(a)*RY*r;
-    if(y>320 && x>230 && x<W-230 && inPlaza(x,y)) return {x,y};
-  }
-  return {x:roll(260,700), y:roll(340,450)};
-}
-function spawnFighter(name, taken){
-  for(let tries=0;tries<60;tries++){
-    const p=plazaPoint();
-    if(taken.every(o=>Math.hypot(o.x-p.x,o.y-p.y)>78)) return makeFighter(name,p.x,p.y);
-  }
-  return makeFighter(name, plazaPoint().x, plazaPoint().y);
-}
-function clampPlaza(f){
-  const nx=(f.x-CX)/RX, ny=(f.y-CY)/RY, r=Math.hypot(nx,ny);
-  if(r>1){ f.x=CX+nx/r*RX*.98; f.y=CY+ny/r*RY*.98; }
-  f.x=Math.max(230,Math.min(W-230,f.x)); f.y=Math.max(320,Math.min(H-36,f.y));
-}
-function resetAll(msg){
-  battle=null; pool=null; picked=[]; classByName={}; runDone=false; particles=[]; floats=[]; projectiles=[]; winnerBanner=null;
-  renderPicked(); renderRoster();
-  $('#startBtn').disabled=names.length<2;
-  $('#startBtn').textContent='⚔ START BATTLE';
-  setStatus(names.length<2?'Need at least 2 names.':'The plaza is ready. Start the draw.');
-  if(msg) log(msg);
-}
-function setMode(m, silent){
-  mode=m; battle=null; pool=null; picked=[]; classByName={}; runDone=false; particles=[]; floats=[]; projectiles=[]; winnerBanner=null;
-  document.querySelectorAll('.mode').forEach(b=>{
-    const on=b.dataset.mode===m; b.classList.toggle('on',on); b.classList.toggle('ghost',!on);
-  });
-  $('#modeDesc').textContent=MODES[m].desc; renderPicked();
-  $('#startBtn').disabled=names.length<2; $('#startBtn').textContent='⚔ START BATTLE';
-  setStatus(`Mode: ${MODES[m].title} — add names, then START BATTLE.`);
-  if(!silent) log(`Mode switched to ${MODES[m].title} — battle reset.`);
-}
-function startBattle(){
-  if(names.length<2) return;
-  particles=[]; floats=[]; projectiles=[]; $('#log').innerHTML='';
-  if(runDone){ classByName={}; runDone=false; } // a completed run just ended: next run re-rolls classes
-  if(!Object.keys(classByName).length) assignClasses(); // first battle of a run: roll once, reuse until run completes
-  if(mode==='ffa') startFFA(); else if(mode==='bracket') startDuel(); else startGauntlet();
-}
-function startFFA(){
-  if(pool===null) pool=[...names];
-  if(pool.length<=1){ setStatus(`🏆 Only ${pool[0]} remains — last pick, no battle needed.`); return; }
-  const list=shuffle(pool);
-  battle={type:'ffa', fighters:[]};
-  for(const n of list) battle.fighters.push(spawnFighter(n, battle.fighters));
-  setStatus(picked.length?`DRAW ${picked.length+1} — ${pool.length} remaining: ${battle.fighters.length} fighters enter the plaza!`:`${battle.fighters.length} fighters enter the plaza — last standing is picked!`);
-  log(`🏟️ FREE-FOR-ALL DRAW ${picked.length+1} — ${battle.fighters.length} enter (losers return to the pool).`);
-  holdFight();
-}
-function startDuel(){ battle={type:'bracket', pool:shuffle(names), duelNo:0, active:[]}; nextDuel(); }
-function nextDuel(){
-  if(!battle||battle.type!=='bracket') return;
-  if(battle.pool.length<=1){ endBattle(battle.pool[0],'bracket complete — sole survivor'); return; }
-  battle.duelNo++;
-  const a=makeFighter(battle.pool.pop(), 300, 360), b=makeFighter(battle.pool.pop(), 660, 360);
-  battle.active=[a,b]; a.facing=1; b.facing=-1;
-  setStatus(`Duel ${battle.duelNo}: ${a.name} (${a.cls.name}) vs ${b.name} (${b.cls.name})`);
-  log(`⚔️ Duel ${battle.duelNo}: ${a.name} (${a.cls.name}) vs ${b.name} (${b.cls.name})`);
-  holdFight();
-}
-function startGauntlet(){
-  const first=shuffle(names)[0];
-  battle={type:'gauntlet', champion:spawnFighter(first,[]), queue:shuffle(names.filter(n=>n!==first)), active:null, round:0};
-  log(`👑 ${battle.champion.name} (${battle.champion.cls.name}) is crowned first Champion!`);
-  nextGauntlet();
-}
-function nextGauntlet(){
-  if(!battle||battle.type!=='gauntlet') return;
-  if(!battle.queue.length){ endBattle(battle.champion.name,'champion survived everyone'); return; }
-  battle.round++;
-  battle.champion.x=330; battle.champion.y=350; battle.champion.facing=1;
-  battle.active=makeFighter(battle.queue.shift(), 630, 350); battle.active.facing=-1;
-  setStatus(`Round ${battle.round}: Champion ${battle.champion.name} vs challenger ${battle.active.name}`);
-  log(`🛡️ Round ${battle.round}: Champion ${battle.champion.name} vs ${battle.active.name} (${battle.active.cls.name})`);
-  holdFight();
-}
-function holdFight(){
-  projectiles=[]; // shots from the last round must not land in this one
-  $('#startBtn').disabled=true;
-  $('#startBtn').textContent='BATTLE IN THE PLAZA';
-}
-function readyNext(label){
-  $('#startBtn').disabled=false;
-  $('#startBtn').textContent=label;
-}
-function fightLive(){ return fightersNow().filter(f=>f.alive).length>1; }
-function primaryAction(){
-  if($('#startBtn').disabled) return; // Space and the stage obey the button: no skipping a live fight
-  if(battle){
-    if(battle.type==='bracket') nextDuel();
-    else if(battle.type==='gauntlet') nextGauntlet();
-    return;
-  }
-  if(names.length>=2) startBattle();
-}
-function endBattle(winner, why){
-  const wasFFA=battle?.type==='ffa';
-  battle=null;
-  setStatus(`🏆 WINNER: ${winner}!`);
-  log(`🏆🏆🏆 WINNER: <b style="color:#ffd23f">${winner}</b> — ${why}!`);
-  beep(660,.15,'square',.06); setTimeout(()=>beep(880,.2,'square',.06),160);
-  confetti();
-  if(wasFFA){
-    picked.push(winner); pool=(pool??names).filter(n=>n!==winner); renderPicked();
-    winnerBanner={name:winner, n:picked.length, t:3.2};
-    if(pool.length<=1){
-      runDone=true;
-      $('#startBtn').disabled=true; $('#startBtn').textContent='🏆 LAST ONE REMAINING';
-      log(`🎉 ${pool[0]} is the last name remaining — auto-picked. Hit RESET to start over.`);
-    } else {
-      $('#startBtn').disabled=false; $('#startBtn').textContent=`⚔ DRAW NEXT (${pool.length} left, no repeats)`;
-      setStatus(`🏆 ${winner} picked! ${pool.length} names remain — draw again from the rest.`);
-    }
-  } else {
-    runDone=true; // bracket / gauntlet endBattle is only ever called at the final result
-    $('#startBtn').disabled=names.length<2; $('#startBtn').textContent='⚔ REMATCH';
-  }
-}
-function confetti(){
-  for(let i=0;i<90;i++) particles.push({x:CX,y:CY-20,vx:rand(-160,160),vy:rand(-220,60),life:rand(.8,1.6),color:pick(['#ffd23f','#ff4d6d','#3ddc84','#38d6ff','#f2ecff']),size:rand(3,6),grav:380});
-}
-function dealDamage(src,tgt,dmg){
-  if(!tgt.alive || !fightLive()) return; // late shots can't hurt a winner
-  tgt.hp=Math.max(0,tgt.hp-dmg); tgt.flash=.12; tgt.hurtT=.5;
-  floats.push({x:tgt.x,y:tgt.y-70,text:`-${Math.round(dmg)}`,life:.9,color:'#fff6d0'});
-  const spark=src&&src.color?src.color:'#ffd23f';
-  for(let i=0;i<12;i++) particles.push({x:tgt.x+rand(-8,8),y:tgt.y-36,vx:rand(-110,110),vy:rand(-140,-30),life:rand(.35,.75),color:pick([spark,'#fff6d0','#ffd23f']),size:rand(3,5),grav:220});
-  beep(rand(120,220),.06,'square',.04);
-  if(tgt.hp<=0){ tgt.alive=false; tgt.koT=0; log(`💥 ${tgt.name} is knocked out!`); beep(90,.2,'sawtooth',.05); onKO(); }
-}
-function onKO(){
-  if(!battle) return;
-  if(battle.type==='ffa'){
-    if(battle.fighters.filter(f=>f.alive).length===1) endBattle(battle.fighters.find(f=>f.alive).name,'last fighter standing');
-  } else if(battle.type==='bracket'){
-    const winner=battle.active.find(f=>f.alive), loser=battle.active.find(f=>!f.alive);
-    if(winner&&loser){
-      log(`✅ ${winner.name} wins duel ${battle.duelNo} — ${loser.name} eliminated.`);
-      battle.pool.unshift(winner.name); // duels pop from the end, so winners wait out the round
-      if(battle.pool.length<=1){ endBattle(battle.pool[0],'bracket complete'); }
-      else { setStatus(`${winner.name} advances! Pool: ${battle.pool.length} left — press START for the next duel.`); readyNext('⚔ NEXT DUEL'); }
-    }
-  } else if(battle.type==='gauntlet'&&battle.active){
-    if(!battle.champion.alive){
-      log(`👑 ${battle.active.name} dethrones ${battle.champion.name} and becomes Champion!`);
-      battle.champion=battle.active; battle.active=null;
-      if(!battle.queue.length) endBattle(battle.champion.name,'champion undefeated to the end');
-      else { setStatus(`${battle.champion.name} is the new Champion — press START for the next challenger.`); readyNext('⚔ NEXT ROUND'); }
-    } else if(!battle.active.alive){
-      log(`✅ Champion ${battle.champion.name} survives! Heals 40%.`);
-      battle.champion.hp=Math.min(battle.champion.max,battle.champion.hp+battle.champion.max*.4);
-      battle.champion.healT=0.8;
-      for(let i=0;i<12;i++) particles.push({x:battle.champion.x+rand(-18,18), y:battle.champion.y-rand(10,50), vx:rand(-20,20), vy:rand(-70,-20), life:rand(.5,.9), color:'#3ddc84', size:rand(3,5), grav:-40});
-      battle.active=null;
-      if(!battle.queue.length) endBattle(battle.champion.name,'champion undefeated to the end');
-      else { setStatus(`${battle.champion.name} still Champion — press START for the next challenger.`); readyNext('⚔ NEXT ROUND'); }
-    }
-  }
-}
-function attack(src,tgt){
-  src.attackT=.35; const dmg=roll(src.cls.dmg[0],src.cls.dmg[1]);
-  if(src.cls.ranged) projectiles.push({x:src.x+(src.facing>0?28:-28), y:src.y-48, tx:tgt.x, ty:tgt.y-40, dmg, src, tgt, speed:420, kind:{bow:'arrow',orb:'wisp'}[src.cls.weapon]||'orb'});
-  else dealDamage(src,tgt,dmg);
-}
-function update(dt){
-  simT+=dt;
-  particles=particles.filter(p=>(p.life-=dt)>0);
-  floats=floats.filter(f=>(f.life-=dt)>0);
-  if(winnerBanner && (winnerBanner.t-=dt)<=0) winnerBanner=null;
-  for(const p of particles){ p.x+=p.vx*dt; p.y+=p.vy*dt; if(p.grav) p.vy+=p.grav*dt; }
-  if(!battle) return;
-  const all=battle.type==='ffa'?battle.fighters:(battle.type==='bracket'?battle.active:[battle.champion,battle.active].filter(Boolean));
-  for(const f of all){ if(f.healT>0) f.healT-=dt; if(!f.alive){ f.koT+=dt; continue; } f.moving=false; f.flash=Math.max(0,f.flash-dt); f.hurtT=Math.max(0,f.hurtT-dt); if(f.attackT>0) f.attackT-=dt; }
-  for(const f of all){
-    if(!f.alive) continue;
-    const others=all.filter(o=>o!==f&&o.alive); if(!others.length) break;
-    const away=o=>Math.hypot(o.x-f.x,o.y-f.y);
-    const tgt=others.reduce((m,o)=>away(o)<away(m)?o:m);
-    const dist=away(tgt)||1; f.facing=tgt.x>=f.x?1:-1;
-    if(dist>f.cls.range){
-      f.moving=true;
-      const wx=Math.sin(simT/.42+f.phase)*14, wy=Math.cos(simT/.52+f.wander)*10;
-      f.x+=(tgt.x-f.x)/dist*(f.speed*dt)+wx*dt*2; f.y+=(tgt.y-f.y)/dist*(f.speed*dt)+wy*dt*2;
-    }
-    clampPlaza(f);
-    f.cooldown-=dt;
-    if(dist<=f.cls.range+REACH_SLACK && f.cooldown<=0){ f.cooldown=roll(f.cls.cd[0],f.cls.cd[1]); attack(f,tgt); }
-  }
-  for(const p of [...projectiles]){
-    const dx=p.tx-p.x, dy=p.ty-p.y, d=Math.hypot(dx,dy)||1, step=p.speed*dt;
-    p.x+=dx/d*step; p.y+=dy/d*step;
-    if(step>=d){ projectiles=projectiles.filter(q=>q!==p); if(p.tgt.alive) dealDamage(p.src,p.tgt,p.dmg); }
-  }
-}
 /* ---- chibi sprite maps: 16 wide. Rows 0-11 head/hat, then shared robe, legs drawn animated. ---- */
 const HEAD_MAPS={
   bald:[
@@ -598,7 +719,6 @@ function drawSpriteMap(map, ox, oy, pal, flash){
    Procedural drawBackground below is the fallback if it fails to load. */
 const PLAZA_MAP={ ready:false, img:new Image() };
 PLAZA_MAP.img.onload=()=>{ PLAZA_MAP.ready=true; };
-PLAZA_MAP.img.onerror=()=>log('Plaza map failed to load — using procedural background.');
 PLAZA_MAP.img.src='plaza.png';
 function drawBackground(t){
   if(PLAZA_MAP.ready){
@@ -762,8 +882,7 @@ const CLASS_SPRITES={
 for(const [clsId, cs] of Object.entries(CLASS_SPRITES)){
   for(const [key, def] of Object.entries(cs.actions)){
     const img=new Image();
-    img.onload=()=>{ if(++cs.loaded===4) cs.ready=true; };
-    img.onerror=()=>log('Sprite failed to load: '+def.src);
+    img.onload=()=>{ if(++cs.loaded===4){ cs.ready=true; renderRoster(); } };
     def.img=img; img.src=def.src;
   }
 }
@@ -785,12 +904,6 @@ function drawAtlasFighter(f,t,cs){
   ctx.drawImage(def.img, (idx%def.cols)*def.cell[0], Math.floor(idx/def.cols)*def.cell[1],
                 def.cell[0], def.cell[1], -def.anchor[0], -def.anchor[1], def.cell[0], def.cell[1]);
   ctx.restore();
-  ctx.font='bold 13px "Courier New",monospace'; ctx.textAlign='center';
-  ctx.fillStyle='#000'; ctx.fillText(f.name,f.x+1,f.y-89+1); ctx.fillStyle='#fff'; ctx.fillText(f.name,f.x,f.y-89);
-  ctx.fillStyle='#000'; ctx.fillRect(f.x-22,f.y-81,48,8);
-  ctx.fillStyle=f.hp>30?'#3ddc84':f.hp>12?'#ffd23f':'#ff4d6d';
-  ctx.fillRect(f.x-21,f.y-80,46*(f.hp/f.max),6);
-  if(!f.alive){ ctx.fillStyle='rgba(255,77,109,.95)'; ctx.font='bold 14px monospace'; ctx.textAlign='center'; ctx.fillText('✕ KO',f.x,f.y+10); }
 }
 function drawFighter(f,t){
   if(!f.alive && f.koT>1.3) return;
@@ -840,86 +953,121 @@ function drawFighter(f,t){
     ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(5,-4); ctx.lineTo(14,12); ctx.lineTo(5,28); ctx.stroke();
   }
   ctx.restore();
-  // name ABOVE HP bar (HP bar sits just above the hat tip)
-  ctx.font='bold 13px "Courier New",monospace'; ctx.textAlign='center';
-  ctx.fillStyle='#000'; ctx.fillText(f.name,f.x+1,sy-15+1); ctx.fillStyle='#fff'; ctx.fillText(f.name,f.x,sy-15);
-  ctx.fillStyle='#000'; ctx.fillRect(f.x-22,sy-11,48,8);
-  ctx.fillStyle=f.hp>30?'#3ddc84':f.hp>12?'#ffd23f':'#ff4d6d';
-  ctx.fillRect(f.x-21,sy-10,46*(f.hp/f.max),6);
-  if(!f.alive){ ctx.fillStyle='rgba(255,77,109,.95)'; ctx.font='bold 14px monospace'; ctx.textAlign='center'; ctx.fillText('✕ KO',f.x,sy+40); }
   ctx.restore();
 }
-function fightersNow(){
-  if(!battle) return [];
-  if(battle.type==='ffa') return battle.fighters;
-  if(battle.type==='bracket') return battle.active;
-  return [battle.champion, battle.active].filter(Boolean);
-}
+/* ==== Drawing ====
+   The living plaza in stage.html draws the picture. This canvas lies on top of it with
+   sharp names, health and numbers; without WebGL2 it draws the plaza and fighters too. */
+function seen(){ return [...actors.values()].filter(a=>a.role!=='gone'&&(a.alive||a.koT<KO_TIME)); }
+const liftOf=a=>a.cheer&&!a.moving&&!calm?Math.abs(Math.sin(simT*6.5))*16:0;
+const sizeOf=a=>a.role==='watch'&&battle?Math.min(bodySize,pool.length>16?.6:.76):bodySize;
 function postFrame(){
-  const w=liveFrame&&liveFrame.contentWindow; if(!w) return;
-  const half=n=>n/2;
-  w.postMessage({
-    type:'plaza-frame', t:performance.now()/1000, mode,
-    fighters:fightersNow().map(f=>({
-      name:f.name, cls:f.cls.id, color:f.color, ranged:!!f.cls.ranged,
-      x:half(f.x), y:half(f.y), hp:f.hp, max:f.max, facing:f.facing,
-      alive:f.alive, koT:f.koT, moving:!!f.moving, attackT:f.attackT,
-      hurtT:f.hurtT, flash:f.flash, phase:f.phase, healT:f.healT||0,
-      champion:battle?.type==='gauntlet' && f===battle.champion
-    })),
-    projectiles:projectiles.map(p=>({x:half(p.x), y:half(p.y), tx:half(p.tx), ty:half(p.ty), kind:p.kind||'orb'})),
-    particles:particles.map(p=>({x:half(p.x), y:half(p.y), color:p.color, size:Math.max(1.2, p.size/2), life:p.life})),
-    floats:floats.map(f=>({x:half(f.x), y:half(f.y), text:f.text, color:f.color, life:f.life})),
-    banner:winnerBanner?{name:winnerBanner.name, n:winnerBanner.n}:null,
-    queue:battle?.type==='gauntlet'&&battle.queue?.length?battle.queue.join('  →  '):'',
-    hint:!battle&&!winnerBanner?(names.length<2?'Add at least 2 names':'Press start'):''
-  }, '*');
+  liveFrame.contentWindow?.postMessage({
+    type:'plaza-frame', t:performance.now()/1000,
+    fighters:seen().map(a=>({name:a.name, cls:a.cls.id, color:a.color, ranged:a.cls.ranged, x:a.x/2, y:a.y/2, size:sizeOf(a), lift:liftOf(a)/2, hp:a.hp, facing:a.facing,
+      alive:a.alive, koT:a.koT, moving:a.moving, attackT:a.attackT, hurtT:a.hurtT, flash:a.flash, phase:a.phase, healT:a.healT})),
+    projectiles:projectiles.map(p=>({x:p.x/2, y:p.y/2, tx:p.tx/2, ty:p.ty/2, kind:p.kind})),
+    particles:particles.map(p=>({x:p.x/2, y:p.y/2, color:p.color, size:Math.max(1.2,p.size/2), life:p.life})),
+  },'*');
+}
+function outlined(text,x,y,fill,w=4){ ctx.lineJoin='round'; ctx.lineWidth=w; ctx.strokeStyle='#160c2e'; ctx.strokeText(text,x,y); ctx.fillStyle=fill; ctx.fillText(text,x,y); }
+function drawLabels(){
+  const star=battle?.phase==='over'&&[...actors.values()].find(a=>a.cheer);
+  if(star){ // the lights go down and one stays on the winner
+    const g=ctx.createRadialGradient(star.x,star.y-45,70,star.x,star.y-45,330), k=Math.min(1,battle.t*1.6);
+    g.addColorStop(0,'rgba(22,10,48,0)'); g.addColorStop(1,`rgba(22,10,48,${.66*k})`); ctx.fillStyle=g; ctx.fillRect(-60,-60,W+120,H+120);
+  }
+  ctx.textAlign='center'; ctx.textBaseline='alphabetic';
+  const over=battle?.phase==='over', duel=battle&&mode!=='ffa', placed=[];
+  for(const f of floats){
+    const age=.9-f.life, px=Math.round((f.big?40:29)*(age<.08?.7+age*4:1));
+    ctx.globalAlpha=Math.min(1,f.life*2.4); ctx.font=`400 ${px}px "Jersey 15",sans-serif`;
+    outlined(f.text,f.x+f.dir*(16+age*26),f.y-age*40,f.big?'#ffd23f':'#fff',5); ctx.globalAlpha=1;
+  }
+  const list=seen().filter(a=>a.alive&&!(over&&a.cheer)).sort((a,b)=>b.y-a.y);
+  for(const a of list){
+    const s=sizeOf(a), fighting=a.role==='fight'&&battle, px=Math.round((fighting&&duel?25:22)*Math.max(.78,Math.min(1,s+.06)));
+    ctx.font=`400 ${px}px "Jersey 15","Trebuchet MS",sans-serif`;
+    const place=runDone&&mode==='ffa'&&!star?`${picked.indexOf(a.name)+1}. `:'', name=place+(a.name.length>14?a.name.slice(0,13)+'…':a.name), bar=fighting&&!over&&!duel, w=Math.max(ctx.measureText(name).width+6,bar?46*s:0), h=px+(bar?9:1);
+    let bottom=a.y-112*s-4; // step up until the label is clear of the ones already set
+    for(let n=0;n<7;n++){ const hit=placed.find(q=>Math.abs(q.x-a.x)<(q.w+w)/2&&bottom>q.top&&bottom-h<q.bottom); if(!hit) break; bottom=hit.top-2; }
+    bottom=Math.max(bottom,h+46); placed.push({x:a.x,w,top:bottom-h,bottom});
+    outlined(name,a.x,bottom-(bar?10:2),place==='1. '?'#ffd23f':fighting||!battle||place?'#fff':'#cdbff0');
+    if(bar){ const bw=46*Math.max(.8,s); ctx.fillStyle='#160c2e'; ctx.fillRect(a.x-bw/2-2,bottom-7,bw+4,8); ctx.fillStyle=hpColor(a); ctx.fillRect(a.x-bw/2,bottom-5,bw*a.hp/a.max,4); }
+    if(battle?.champion===a.name&&mode==='gauntlet'){ const y=bottom-h-15; ctx.fillStyle='#160c2e'; ctx.fillRect(a.x-13,y-2,26,16); ctx.fillStyle='#ffd23f'; ctx.fillRect(a.x-11,y+7,22,5); for(const k of [-11,-3,5]) ctx.fillRect(a.x+k,y,6,8); }
+  }
 }
 function draw(){
-  if(live){ postFrame(); return; }
-  const t=performance.now()/1000;
-  drawBackground(t);
-  const fighters=battle? (battle.type==='ffa'?battle.fighters:(battle.type==='bracket'?battle.active:[battle.champion,battle.active].filter(Boolean))) : [];
-  fighters.slice().sort((a,b)=>a.y-b.y).forEach(f=>drawFighter(f,t));
-  for(const p of projectiles){ ctx.fillStyle=p.kind==='wisp'?'#5cf0dc':'#ffe680'; ctx.fillRect(p.x-3,p.y-3,7,7); ctx.fillStyle='#fff'; ctx.fillRect(p.x-1,p.y-1,3,3); }
-  for(const p of particles){ ctx.fillStyle=p.color; ctx.fillRect(p.x,p.y,p.size,p.size); }
-  ctx.font='bold 15px monospace'; ctx.textAlign='center';
-  for(const f of floats){ ctx.globalAlpha=Math.min(1,f.life); ctx.fillStyle=f.color; ctx.fillText(f.text,f.x,f.y-((.9-f.life)*26)); ctx.globalAlpha=1; }
-  if(!battle && !winnerBanner){ ctx.fillStyle='rgba(255,255,255,.7)'; ctx.font='16px monospace'; ctx.textAlign='center';
-    ctx.fillText(names.length<2?'— add at least 2 names to start —':'— press START BATTLE —',W/2,CY+70); }
-  if(winnerBanner){
-    ctx.fillStyle='rgba(0,0,0,.55)'; ctx.fillRect(0,0,W,H);
-    ctx.fillStyle='#ffd23f'; ctx.fillRect(W/2-210,190,420,110);
-    ctx.fillStyle='#111'; ctx.font='bold 26px monospace'; ctx.textAlign='center';
-    ctx.fillText(`PICK #${winnerBanner.n}`,W/2,238);
-    ctx.font='bold 34px monospace'; ctx.fillText(winnerBanner.name.toUpperCase(),W/2,278);
+  const k=canvas.width/stageFrame.clientWidth, cell=live?view.cell:stageFrame.clientWidth/480, cx=live?view.x:240, cy=live?view.y:135;
+  ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.setTransform(k*cell/2,0,0,k*cell/2,k*(stageFrame.clientWidth/2-cx*cell),k*(stageFrame.clientHeight/2-cy*cell));
+  if(live) postFrame();
+  else {
+    const t=performance.now()/1000; drawBackground(t);
+    for(const a of seen().sort((a,b)=>a.y-b.y)){ const s=sizeOf(a); ctx.save(); ctx.translate(a.x,a.y-liftOf(a)); ctx.scale(s,s); ctx.translate(-a.x,-a.y); drawFighter(a,t); ctx.restore(); }
+    for(const p of projectiles){ ctx.fillStyle=p.kind==='wisp'?'#5cf0dc':'#ffe680'; ctx.fillRect(p.x-3,p.y-3,7,7); ctx.fillStyle='#fff'; ctx.fillRect(p.x-1,p.y-1,3,3); }
+    for(const p of particles){ ctx.fillStyle=p.color; ctx.fillRect(p.x,p.y,p.size,p.size); }
   }
-  if(battle?.type==='gauntlet'&&battle.queue.length){
-    ctx.fillStyle='rgba(0,0,0,.6)'; ctx.fillRect(20,H-36,W-40,26);
-    ctx.fillStyle='#b7a9dd'; ctx.font='13px monospace'; ctx.textAlign='left';
-    ctx.fillText('QUEUE: '+battle.queue.join('  →  '),30,H-18);
-  }
+  drawLabels(); renderHud();
 }
-function loop(now){ const dt=Math.min(.05,(now-lastT)/1000)*speed; lastT=now;
-  for(simDebt+=dt; simDebt>=STEP; simDebt-=STEP) update(STEP);
-  draw(); requestAnimationFrame(loop); }
+/* The pixels stay square and even when one map cell covers a whole number of screen pixels. */
+function fit(){
+  const main=document.querySelector('main'), room=$('#room'), pad=getComputedStyle(room), small=matchMedia('(max-width:900px)').matches, watch=document.body.classList.contains('watch');
+  const wide=matchMedia('(min-width:1600px)').matches, frame=parseFloat(pad.paddingLeft)+parseFloat(pad.paddingRight), side=small||watch?0:wide?270+270+24:280+12;
+  const aw=main.clientWidth-(small?24:32)-side-frame;
+  const under=watch||wide?0:parseFloat(getComputedStyle($('.under')).minHeight)+12;
+  const ah=small&&!watch?1e4:main.clientHeight-24-8-$('#ctl').offsetHeight-20-under;
+  const dpr=devicePixelRatio||1, want=Math.min(aw/480,ah/270)*dpr, up=Math.ceil(want), down=Math.floor(want), cells=up/want<=1.139||down/want<.84?want:down; // a little softness beats a much smaller picture
+  const w=Math.max(280,Math.floor(cells*480/dpr)), h=Math.round(w*9/16);
+  main.style.setProperty('--stage',w+frame+'px'); stageFrame.style.width=w+'px'; stageFrame.style.height=h+'px';
+  const d=Math.min(dpr,2); canvas.width=Math.round(w*d); canvas.height=Math.round(h*d);
+}
+function loop(now){
+  const real=Math.min(.05,(now-lastT)/1000); lastT=now;
+  if(shoutT>0&&(shoutT-=real*speed)<=0) clearShout();
+  if(slowT>0) slowT-=real;
+  for(simDebt+=real*speed*(slowT>0?.3:1); simDebt>=STEP; simDebt-=STEP) update(STEP);
+  if(autoT>0&&(autoT-=real*speed)<=0) primaryAction();
+  draw(); requestAnimationFrame(loop);
+}
+
+/* ==== Controls ==== */
+$('#modes').append(...Object.entries(MODES).map(([id,m])=>{
+  const r=el('input'); r.type='radio'; r.name='mode'; r.value=id; r.onchange=()=>setMode(id);
+  return el('label','',r,el('b','',m.title),el('small','',m.desc));
+}));
+function addNames(text){
+  const list=text.split(/[\n\r,;\t]+/).map(s=>s.trim().slice(0,MAX_NAME)).filter(Boolean); if(!list.length) return;
+  for(const n of list) names.push(uniqueName(n,names));
+  undoNames=null; resetAll(list.length>1?`${list.length} names added. ${names.length} fighters are ready.`:undefined,true); $('#roster').scrollTop=1e6;
+}
+$('#addForm').onsubmit=e=>{ e.preventDefault(); addNames($('#nameInput').value); $('#nameInput').value=''; $('#nameInput').focus(); };
+$('#nameInput').onpaste=e=>{ const t=e.clipboardData.getData('text'); if(/[\n\r,;\t]/.test(t.trim())){ e.preventDefault(); addNames(t); } };
+$('#roster').onclick=e=>{ const b=e.target.closest('button'); if(b){ names.splice(+b.dataset.i,1); resetAll(undefined,true); } };
+$('#sampleBtn').onclick=()=>{ names=[...SAMPLE]; undoNames=null; resetAll(); };
+$('#clearBtn').onclick=()=>{ if(names.length){ undoNames=names; names=[]; } else { names=undoNames; undoNames=null; } resetAll(); };
 $('#startBtn').onclick=primaryAction;
-$('#watchBtn').onclick=e=>{ document.body.classList.toggle('watch'); e.target.textContent=document.body.classList.contains('watch')?'📺 EXIT WATCH':'📺 WATCH MODE'; };
-$('#resetBtn').onclick=()=>resetAll('Reset. Roster kept.');
-$('#speedBtn').onclick=e=>{ speed=speed===1?2:speed===2?4:1; e.target.textContent=`SPEED: ${speed}×`; };
-$('#soundBtn').onclick=e=>{ soundOn=!soundOn; e.target.textContent=`🔊 SOUND: ${soundOn?'ON':'OFF'}`; };
-document.querySelectorAll('.mode').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+$('#resetBtn').onclick=()=>resetAll('Same names, new classes. Ready when you are.');
+$('#speedBtn').onclick=e=>{ speed=speed===4?1:speed*2; e.currentTarget.textContent=`Speed ${speed}×`; };
+$('#autoBtn').onclick=e=>{ auto=!auto; e.currentTarget.setAttribute('aria-pressed',auto); autoT=auto&&battle?.phase==='over'&&!runDone?AUTO_WAIT:0; };
+$('#soundBtn').onclick=e=>{ soundOn=!soundOn; e.currentTarget.textContent=soundOn?'Sound on':'Sound off'; e.currentTarget.setAttribute('aria-pressed',soundOn); };
+function setWatch(on){
+  document.body.classList.toggle('watch',on); const b=$('#watchBtn'); b.textContent=on?'Exit full screen':'Full screen'; b.setAttribute('aria-pressed',on); fit();
+  if(on) document.documentElement.requestFullscreen?.().catch(()=>{}); else if(document.fullscreenElement) document.exitFullscreen();
+}
+$('#watchBtn').onclick=()=>setWatch(!document.body.classList.contains('watch'));
+document.addEventListener('fullscreenchange',()=>{ if(!document.fullscreenElement&&document.body.classList.contains('watch')) setWatch(false); });
 document.addEventListener('keydown',e=>{
-  if(/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
-  if(e.key===' '){ e.preventDefault(); primaryAction(); }
+  if(e.key==='Escape'&&document.body.classList.contains('watch')) setWatch(false);
+  if(e.key!==' '||e.repeat||e.target.closest('input,button,a')&&e.target!==$('#startBtn')) return;
+  e.preventDefault(); primaryAction();
 });
-setMode('ffa', true); renderRoster(); resetAll();
-requestAnimationFrame(loop);
-if(location.hash==='#play' || location.hash==='#duel' || location.hash==='#gauntlet'){
-  if(location.hash==='#duel') setMode('bracket');
-  if(location.hash==='#gauntlet') setMode('gauntlet');
-  const kick=()=>{ if(!live){ setTimeout(kick, 150); return; } startBattle(); };
-  setTimeout(kick, 200);
+new ResizeObserver(fit).observe($('#ctl')); addEventListener('resize',fit);
+document.fonts.load('400 17px "Jersey 15"');
+setMode('ffa'); fit(); requestAnimationFrame(loop);
+if(['#play','#duel','#gauntlet'].includes(location.hash)){
+  if(location.hash==='#duel') setMode('bracket'); if(location.hash==='#gauntlet') setMode('gauntlet');
+  const kick=()=>live?startBattle():setTimeout(kick,150); setTimeout(kick,200);
 }
 </script>
 </body>

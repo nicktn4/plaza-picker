@@ -1,7 +1,8 @@
 'use strict';
 /* Plaza Picker battle stage. top_down.py build inlines this into app/stage.html.
    The living map (wind, lamps, cloth, petals) is the picture. This script only
-   draws the fighters and the fight, on the face canvas, in map cells.
+   draws the fighters and the fight, on the face canvas, in map cells. Names,
+   health and every other word are drawn by index.html, sharp, on top.
    The roster and the rules stay in index.html and post a snapshot each frame. */
 const Game = (() => {
   const G = { events: [] };
@@ -63,8 +64,9 @@ const Game = (() => {
   const scratch = document.createElement('canvas');
   const pen = face.getContext('2d');
   const ink = scratch.getContext('2d');
-  let snap = { fighters: [], projectiles: [], particles: [], floats: [], banner: null, queue: '', hint: '', mode: 'ffa', t: 0 };
+  let snap = { fighters: [], projectiles: [], particles: [], t: 0 };
   let prev = [];
+  let told = '';
 
   for (const cs of Object.values(CLASS_SPRITES)) {
     for (const def of Object.values(cs.actions)) {
@@ -147,8 +149,8 @@ const Game = (() => {
     return [cs.actions.idle, loopFrame(cs.actions.idle.count, snap.t + (f.phase || 0), 6, 8)];
   }
 
-  function blit(def, idx, flash) {
-    const sw = def.cell[0], sh = def.cell[1], scale = BODY / SPRITE_BODY;
+  function blit(def, idx, flash, size) {
+    const sw = def.cell[0], sh = def.cell[1], scale = BODY / SPRITE_BODY * size;
     const dw = Math.max(1, Math.round(sw * scale)), dh = Math.max(1, Math.round(sh * scale));
     scratch.width = dw;
     scratch.height = dh;
@@ -159,17 +161,17 @@ const Game = (() => {
     ink.drawImage(def.img, col * sw, row * sh, sw, sh, 0, 0, dw, dh);
     if (flash > 0) {
       ink.globalCompositeOperation = 'source-atop';
-      ink.fillStyle = 'rgba(255,248,230,0.72)';
+      ink.fillStyle = 'rgba(255,244,214,0.5)';
       ink.fillRect(0, 0, dw, dh);
       ink.globalCompositeOperation = 'source-over';
     }
     return { scale, ax: def.anchor[0] * scale, ay: def.anchor[1] * scale };
   }
 
-  function shadow(x, y) {
+  function shadow(x, y, size) {
     pen.fillStyle = 'rgba(8,4,18,0.48)';
     pen.beginPath();
-    pen.ellipse(x, y + 1, 9, 3.2, 0, 0, 7);
+    pen.ellipse(x, y + 1, 11 * size, 3.6 * size, 0, 0, 7);
     pen.fill();
   }
 
@@ -179,6 +181,7 @@ const Game = (() => {
     const k = 1 - f.attackT / 0.35;
     pen.save();
     pen.translate(f.x + f.facing * 11, f.y - 18);
+    pen.scale(f.size || 1, f.size || 1);
     pen.rotate(f.facing * (-1.05 + k * 2.05));
     pen.strokeStyle = f.cls === 'rogue' ? '#ff8aa0' : '#f4f1ff';
     pen.lineWidth = 2;
@@ -221,45 +224,6 @@ const Game = (() => {
     pen.restore();
   }
 
-  function plate(text, x, y, fill) {
-    pen.font = 'bold 8px "Courier New", monospace';
-    pen.textAlign = 'center';
-    pen.textBaseline = 'middle';
-    const w = Math.ceil(pen.measureText(text).width);
-    pen.fillStyle = 'rgba(10,6,22,0.78)';
-    pen.fillRect(x - w / 2 - 3, y - 5, w + 6, 10);
-    pen.fillStyle = fill;
-    pen.fillText(text, x, y + 0.5);
-  }
-
-  function nameplate(f, top) {
-    plate(f.name, f.x, top - 8, '#f7f1ff');
-    const bw = 28, bh = 3, x = f.x - bw / 2, y = top - 2;
-    pen.fillStyle = 'rgba(10,6,22,0.82)';
-    pen.fillRect(x - 1, y - 1, bw + 2, bh + 2);
-    const ratio = Math.max(0, f.hp / (f.max || 100));
-    pen.fillStyle = ratio > 0.3 ? '#3ddc84' : ratio > 0.12 ? '#ffd23f' : '#ff4d6d';
-    pen.fillRect(x, y, Math.max(0, bw * ratio), bh);
-    if (f.champion && f.alive) {
-      pen.fillStyle = '#ffd23f';
-      pen.fillRect(f.x - 3, top - 16, 6, 3);
-      pen.fillRect(f.x - 3, top - 19, 2, 3);
-      pen.fillRect(f.x - 1, top - 18, 2, 2);
-      pen.fillRect(f.x + 1, top - 19, 2, 3);
-    }
-    if (!f.alive) plate('KO', f.x, f.y - 6, '#ff4d6d');
-  }
-
-  function plaque(x, y, w, h) {
-    pen.fillStyle = 'rgba(12,8,24,0.78)';
-    pen.fillRect(x, y, w, h);
-    pen.strokeStyle = '#e6c56a';
-    pen.lineWidth = 1;
-    pen.strokeRect(x + 1.5, y + 1.5, w - 3, h - 3);
-    pen.strokeStyle = 'rgba(80,60,30,0.9)';
-    pen.strokeRect(x + 3.5, y + 3.5, w - 7, h - 7);
-  }
-
   function paint() {
     const [vw, vh] = Draw.view;
     if (face.width !== vw || face.height !== vh) { face.width = vw; face.height = vh; }
@@ -268,27 +232,21 @@ const Game = (() => {
     pen.imageSmoothingEnabled = false;
     const cam = World.cam;
     const x0 = cam.x - vw / 2, y0 = cam.y - vh / 2;
+    // index.html lays its labels over this picture: tell it where the picture sits
+    const cell = document.getElementById('picture').clientWidth / vw, where = [cell, cam.x, cam.y].join();
+    if (where !== told) { told = where; parent.postMessage({ type: 'plaza-view', cell, x: cam.x, y: cam.y }, '*'); }
     const fighters = (snap.fighters || []).map((f) => ({ ...f, x: f.x - x0, y: f.y - y0 }));
     fighters.sort((a, b) => a.y - b.y);
 
-    const modeName = snap.mode === 'bracket' ? 'BRACKET' : snap.mode === 'gauntlet' ? 'GAUNTLET' : 'FREE-FOR-ALL';
-    plaque(8, 8, 78, 16);
-    pen.fillStyle = '#ffd23f';
-    pen.font = 'bold 7px "Courier New", monospace';
-    pen.textAlign = 'center';
-    pen.textBaseline = 'middle';
-    pen.fillText(modeName, 47, 16);
-
-    const labels = [];
     for (const f of fighters) {
       if (!f.alive && f.koT > KO_TIME) continue;
-      shadow(f.x, f.y);
+      shadow(f.x, f.y, f.size || 1);
       const [def, idx] = actionOf(f);
-      const sprite = blit(def, idx, f.flash || 0);
+      const sprite = blit(def, idx, f.flash || 0, f.size || 1);
       const squash = f.alive ? 1 : Math.max(0.42, 1 - f.koT * 1.15);
       pen.save();
       pen.globalAlpha = f.alive ? 1 : Math.max(0, 1 - f.koT / KO_TIME);
-      pen.translate(f.x, f.y);
+      pen.translate(f.x, f.y - Math.round(f.lift || 0));
       if (squash < 1) pen.scale(1, squash);
       if (f.facing < 0) pen.scale(-1, 1);
       if (sprite) pen.drawImage(scratch, -sprite.ax, -sprite.ay);
@@ -298,12 +256,6 @@ const Game = (() => {
       }
       pen.restore();
       slash({ ...f });
-      let lx = f.x, top = f.y - BODY - 2;
-      for (const u of labels) {
-        if (Math.abs(u.x - lx) < 36 && Math.abs(u.top - top) < 12) lx += lx < u.x ? -20 : 20;
-      }
-      labels.push({ x: lx, top });
-      nameplate({ ...f, x: lx }, top);
     }
 
     for (const p of snap.projectiles || []) bolt({ ...p, x: p.x - x0, y: p.y - y0, tx: p.tx - x0, ty: p.ty - y0 });
@@ -320,58 +272,6 @@ const Game = (() => {
     }
     pen.globalAlpha = 1;
 
-    pen.font = 'bold 8px "Courier New", monospace';
-    pen.textAlign = 'center';
-    pen.textBaseline = 'middle';
-    for (const f of snap.floats || []) {
-      const rise = (0.9 - Math.max(0, f.life)) * 16;
-      pen.globalAlpha = Math.max(0, Math.min(1, f.life));
-      pen.fillStyle = '#140c22';
-      pen.fillText(f.text, f.x - x0 + 1, f.y - y0 - 22 - rise + 1);
-      pen.fillStyle = f.color || '#fff';
-      pen.fillText(f.text, f.x - x0, f.y - y0 - 22 - rise);
-    }
-    pen.globalAlpha = 1;
-
-    if (snap.mode === 'bracket' && fighters.length === 2 && fighters.every((f) => f.alive) && Math.abs(fighters[0].x - fighters[1].x) > 46) {
-      const x = (fighters[0].x + fighters[1].x) / 2;
-      const y = (fighters[0].y + fighters[1].y) / 2 - 16;
-      plaque(x - 14, y - 7, 28, 14);
-      pen.fillStyle = '#fff6d8';
-      pen.font = 'bold 8px "Courier New", monospace';
-      pen.textAlign = 'center';
-      pen.textBaseline = 'middle';
-      pen.fillText('VS', x, y);
-    }
-
-    if (snap.banner) {
-      const bw = Math.min(220, vw - 24), bh = 46, x = (vw - bw) / 2, y = vh * 0.36;
-      plaque(x, y, bw, bh);
-      pen.fillStyle = '#ffd23f';
-      pen.font = 'bold 8px "Courier New", monospace';
-      pen.textAlign = 'center';
-      pen.textBaseline = 'middle';
-      pen.fillText('PICK  ' + snap.banner.n, vw / 2, y + 14);
-      pen.fillStyle = '#fff8ea';
-      pen.font = 'bold 16px "Courier New", monospace';
-      pen.fillText(String(snap.banner.name || '').toUpperCase(), vw / 2, y + 31);
-    } else if (snap.hint) {
-      pen.fillStyle = 'rgba(255,246,220,0.82)';
-      pen.font = '8px "Courier New", monospace';
-      pen.textAlign = 'center';
-      pen.textBaseline = 'middle';
-      pen.fillText(snap.hint, vw / 2, vh * 0.72);
-    }
-
-    if (snap.queue) {
-      pen.fillStyle = 'rgba(10,6,22,0.72)';
-      pen.fillRect(8, vh - 18, vw - 16, 12);
-      pen.fillStyle = '#d9c8f0';
-      pen.font = '7px "Courier New", monospace';
-      pen.textAlign = 'left';
-      pen.textBaseline = 'middle';
-      pen.fillText('NEXT  ' + snap.queue, 12, vh - 12);
-    }
     return face;
   }
 
