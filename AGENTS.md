@@ -4,7 +4,7 @@ Static browser game served by nginx. No backend, package manager, build step or 
 
 - `index.html`: everything that runs: roster, game rules, commentary and drawing. One 2D canvas at the screen's own resolution draws the plaza, fighters, effects and labels in 960x540 world units.
 - `sprites/<class>/<action>.webp`: all eight fighters, painted and animated by Grok, 216 px a body. Written by `../art/pack_fighters.py`, which also rewrites the `SHEETS` table between the `fighters:start` and `fighters:end` marks in `index.html`. Don't hand-edit either.
-- `plaza/`: the plaza at 1920x1080 (`ground.webp`) and the trees, lamps and banners that stand in front of fighters or sway. Written by `../art/plaza-pilot/bake_plaza.py`. If you move something in `PROPS`, move its shadow in that script too.
+- `plaza/`: the plaza at 1920x1080 (`ground.webp`) and the trees, lamps, banner poles and cloth that stand in front of fighters or move. Written by `../art/plaza-pilot/bake_plaza.py`. If you move something in `PROPS`, move its shadow in that script too.
 - `fonts/`: bundled fonts with their licences.
 
 ## Commands
@@ -23,6 +23,8 @@ Static browser game served by nginx. No backend, package manager, build step or 
 ## Game
 - Keep rules in `index.html` separate from rendering and input.
 - For new or reworked simulation code, use a fixed timestep and seeded randomness. The battle simulation already does both (`STEP`, `simRandom`); `Math.random()` is for looks only.
+- An attack takes `ATTACK_TIME`; the blow lands (`land()`) at `HIT_AT`, on the sheet's `hit` frame. The hurt pose must never interrupt an attack.
+- If you change damage, timing or reach, re-measure the `EVEN` table so no class is the lucky one.
 - Group tuning values as named constants instead of scattering numbers.
 - If you add tests, test game rules without a renderer.
 
