@@ -24,6 +24,8 @@ Static browser game served by nginx. No backend, package manager, build step or 
 - Keep rules in `index.html` separate from rendering and input.
 - For new or reworked simulation code, use a fixed timestep and seeded randomness. The battle simulation already does both (`STEP`, `simRandom`); `Math.random()` is for looks only.
 - An attack takes `ATTACK_TIME`; the blow lands (`land()`) at `HIT_AT`, on the sheet's `hit` frame. The hurt pose must never interrupt an attack.
+- Each fighter gets one special move a fight (`SPECIALS`, `startSpecial()`, `runSpecial()`); `drawSpecial()` only draws it. A class with a `special` sheet plays that; one without falls back to its swing.
+- The last blow of a fight runs in slow motion with a close-up (`finale`). Results are settled at once; only the winner's name, confetti and sound wait for it.
 - If you change damage, timing or reach, re-measure the `EVEN` table so no class is the lucky one.
 - Group tuning values as named constants instead of scattering numbers.
 - If you add tests, test game rules without a renderer.
