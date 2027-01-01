@@ -573,6 +573,12 @@ const CLASS_SPRITES={
     walk:  {src:'sprites/knight/walk.png',  cell:[54,82], cols:8, count:26, anchor:[29,82]},
     attack:{src:'sprites/knight/attack.png',cell:[86,80], cols:8, count:8,  anchor:[49,80]},
     hurt:  {src:'sprites/knight/hurt.png',  cell:[76,80], cols:6, count:6,  anchor:[41,80]}
+  }},
+  rogue:{ ready:false, loaded:0, actions:{
+    idle:  {src:'sprites/rogue/idle.png',   cell:[50,80], cols:8, count:17, anchor:[31,80]},
+    walk:  {src:'sprites/rogue/walk.png',   cell:[56,82], cols:8, count:32, anchor:[35,82]},
+    attack:{src:'sprites/rogue/attack.png', cell:[86,80], cols:8, count:8,  anchor:[40,80]},
+    hurt:  {src:'sprites/rogue/hurt.png',   cell:[62,80], cols:6, count:6,  anchor:[37,80]}
   }}
 };
 for(const [clsId, cs] of Object.entries(CLASS_SPRITES)){
