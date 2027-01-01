@@ -4,6 +4,7 @@ FROM nginx:alpine
 
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY index.html /usr/share/nginx/html/index.html
+COPY stage.html /usr/share/nginx/html/stage.html
 COPY sprites/ /usr/share/nginx/html/sprites/
 COPY plaza.png /usr/share/nginx/html/plaza.png
 

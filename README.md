@@ -13,8 +13,9 @@ State is in-memory only — refreshing resets the draw.
 
 ## Run with Docker
 
+From this directory:
+
 ```bash
-cd app
 docker compose up -d --build
 # open http://<host>:5691
 ```
@@ -23,16 +24,22 @@ No volume is needed. If `mediarrnetwork` / `revproxy` don't exist on your
 host, remove the `networks:` sections from `docker-compose.yml` (or set
 `external: false`).
 
+A push to `main` publishes `ghcr.io/nicktn4/plaza-picker:latest`. After that
+Action finishes, a host that only pulls can run `docker compose pull` and
+then `docker compose up -d`.
+
 ## Run without Docker
 
+From this directory:
+
 ```bash
-python3 -m http.server 5691 --directory app
+python3 -m http.server 5691
 ```
 
 ## Art note
 
-The plaza, tower, and chibi sprites are original pixel art drawn for this
-app, in the style/composition of the reference Short (Sorceress . Games,
-`sZA6GX7bAdA`): top-down dusk-purple plaza, circular cobblestone ring,
-north–south path, six lanterns, conical-roof tower. No frames or assets
-were taken from the video.
+The plaza is the living Agent Sprite Forge map (wind, lamps, banners, petals)
+in `stage.html`. Fighters are the forge chibi sets in `sprites/`. The browser
+draws the plaza with WebGL2, so the nginx container does not need a GPU.
+`plaza.png` is the still fallback if WebGL is missing. No frames or assets
+were taken from the reference Short.

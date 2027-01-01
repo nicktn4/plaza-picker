@@ -1,5 +1,8 @@
 # Plaza Picker — pull the published image from GHCR (no local build needed).
 # CI rebuilds and re-publishes :latest on every push to main.
+# The picture is WebGL2 in the browser (living plaza). nginx only serves files,
+# so this container does not need a GPU or device passthrough. A GPU reservation
+# would refuse to start on hosts that do not have the NVIDIA runtime.
 # On the mediarr host this joins the existing named networks (mediarrnetwork /
 # revproxy). If your stack doesn't define those, delete the `networks:` block
 # (or set `external: false` and let Compose create them).
@@ -7,6 +10,9 @@ services:
   plaza-picker:
     image: ghcr.io/nicktn4/plaza-picker:latest
     pull_policy: always
+    build:
+      context: .
+      dockerfile: Dockerfile
     container_name: plaza-picker
     restart: unless-stopped
     ports:
