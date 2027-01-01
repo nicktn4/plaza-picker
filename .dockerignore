@@ -1,0 +1,7 @@
+# Build context is this directory only — the prototypes and research notes
+# live outside it and must not leak into the image.
+index.html
+Dockerfile
+nginx.conf
+docker-compose.yml
+README.md

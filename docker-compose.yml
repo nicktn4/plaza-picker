@@ -1,0 +1,21 @@
+# Plaza Picker — one static container, no volume, no persistence.
+# On the mediarr host this joins the existing named networks (mediarrnetwork /
+# revproxy). If your stack doesn't define those, delete the `networks:` block
+# (or set `external: false` and let Compose create them).
+services:
+  plaza-picker:
+    build: .
+    image: plaza-picker:latest
+    container_name: plaza-picker
+    restart: unless-stopped
+    ports:
+      - "5691:80" # Wizarr uses 5690; pick any free host port here
+    networks:
+      - mediarrnetwork
+      - revproxy
+
+networks:
+  mediarrnetwork:
+    external: true
+  revproxy:
+    external: true
