@@ -1,7 +1,4 @@
-# Build context is this directory only — the prototypes and research notes
-# live outside it and must not leak into the image.
-index.html
-Dockerfile
-nginx.conf
-docker-compose.yml
-README.md
+# Build context is this directory (the deployable app). Only git metadata
+# is excluded — .dockerignore denies listed files, so do NOT list index.html,
+# Dockerfile, nginx.conf, or docker-compose.yml here.
+.git
