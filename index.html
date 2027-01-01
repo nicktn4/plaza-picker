@@ -460,7 +460,20 @@ function drawSpriteMap(map, ox, oy, pal, flash){
     ctx.fillStyle=col; ctx.fillRect(ox+c*3, oy+r*3, 3, 3);
   }
 }
+/* ASF ($generate2dmap) plaza map — 480x270, drawn 2x nearest-neighbor.
+   Procedural drawBackground below is the fallback if it fails to load. */
+const PLAZA_MAP={ ready:false, img:new Image() };
+PLAZA_MAP.img.onload=()=>{ PLAZA_MAP.ready=true; };
+PLAZA_MAP.img.onerror=()=>log('Plaza map failed to load — using procedural background.');
+PLAZA_MAP.img.src='plaza.png';
 function drawBackground(t){
+  if(PLAZA_MAP.ready){
+    ctx.imageSmoothingEnabled=false;
+    ctx.drawImage(PLAZA_MAP.img, 0, 0, W, H);
+    const vg=ctx.createRadialGradient(CX,CY,240,CX,CY,560); vg.addColorStop(0,'rgba(10,6,24,0)'); vg.addColorStop(1,'rgba(10,6,24,.55)');
+    ctx.fillStyle=vg; ctx.fillRect(0,0,W,H);
+    return;
+  }
   /* Layer 1: dusk-purple grass with dither patches, tufts, flowers, sparkles */
   ctx.fillStyle='#342461'; ctx.fillRect(0,0,W,H);
   for(const s of grassPatches){
