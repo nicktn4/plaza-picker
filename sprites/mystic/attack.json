@@ -1,19 +1,17 @@
 {
   "name": "mystic-attack",
-  "art_source": "code",
-  "disclosure": "code-drawn, no image model",
-  "fps": 22.86,
+  "art_source": "grok",
   "frameCount": 8,
   "loop": false,
   "encodedAnchor": [
-    26,
-    93
+    36,
+    77
   ],
   "fallback": {
     "type": "png-atlas",
     "cellSize": [
-      89,
-      97
+      88,
+      77
     ],
     "pages": [
       {

@@ -12,28 +12,28 @@ const Game = (() => {
   const CLASS_SPRITES = {
     // code-drawn sets from art/code-classes/draw_classes.py
     lancer:{ actions:{
-      idle: {src:'sprites/lancer/idle.png', cell:[77, 103], cols:8, count:8, anchor:[37, 96]},
-      walk: {src:'sprites/lancer/walk.png', cell:[81, 105], cols:8, count:8, anchor:[41, 99]},
-      attack: {src:'sprites/lancer/attack.png', cell:[133, 102], cols:8, count:8, anchor:[38, 96]},
-      hurt: {src:'sprites/lancer/hurt.png', cell:[74, 103], cols:6, count:6, anchor:[37, 96]}
+      idle: {src:'sprites/lancer/idle.png', cell:[64, 83], cols:8, count:48, anchor:[34, 83]},
+      walk: {src:'sprites/lancer/walk.png', cell:[60, 85], cols:8, count:32, anchor:[30, 85]},
+      attack: {src:'sprites/lancer/attack.png', cell:[110, 88], cols:8, count:8, anchor:[35, 88]},
+      hurt: {src:'sprites/lancer/hurt.png', cell:[68, 93], cols:6, count:6, anchor:[35, 93]}
     }},
     mystic:{ actions:{
-      idle: {src:'sprites/mystic/idle.png', cell:[55, 80], cols:8, count:8, anchor:[23, 75]},
-      walk: {src:'sprites/mystic/walk.png', cell:[57, 81], cols:8, count:8, anchor:[25, 77]},
-      attack: {src:'sprites/mystic/attack.png', cell:[89, 97], cols:8, count:8, anchor:[26, 93]},
-      hurt: {src:'sprites/mystic/hurt.png', cell:[64, 78], cols:6, count:6, anchor:[35, 74]}
+      idle: {src:'sprites/mystic/idle.png', cell:[53, 76], cols:8, count:11, anchor:[22, 76]},
+      walk: {src:'sprites/mystic/walk.png', cell:[54, 76], cols:8, count:14, anchor:[22, 76]},
+      attack: {src:'sprites/mystic/attack.png', cell:[88, 77], cols:8, count:8, anchor:[36, 77]},
+      hurt: {src:'sprites/mystic/hurt.png', cell:[61, 76], cols:6, count:6, anchor:[27, 76]}
     }},
     monk:{ actions:{
-      idle: {src:'sprites/monk/idle.png', cell:[38, 75], cols:8, count:8, anchor:[19, 73]},
-      walk: {src:'sprites/monk/walk.png', cell:[42, 78], cols:8, count:8, anchor:[21, 76]},
-      attack: {src:'sprites/monk/attack.png', cell:[79, 75], cols:8, count:8, anchor:[23, 73]},
-      hurt: {src:'sprites/monk/hurt.png', cell:[49, 74], cols:6, count:6, anchor:[31, 72]}
+      idle: {src:'sprites/monk/idle.png', cell:[35, 72], cols:8, count:47, anchor:[17, 72]},
+      walk: {src:'sprites/monk/walk.png', cell:[36, 73], cols:8, count:29, anchor:[17, 73]},
+      attack: {src:'sprites/monk/attack.png', cell:[58, 72], cols:8, count:8, anchor:[22, 72]},
+      hurt: {src:'sprites/monk/hurt.png', cell:[44, 72], cols:6, count:6, anchor:[22, 72]}
     }},
     berserker:{ actions:{
-      idle: {src:'sprites/berserker/idle.png', cell:[88, 82], cols:8, count:8, anchor:[44, 81]},
-      walk: {src:'sprites/berserker/walk.png', cell:[90, 85], cols:8, count:8, anchor:[45, 84]},
-      attack: {src:'sprites/berserker/attack.png', cell:[109, 82], cols:8, count:8, anchor:[47, 81]},
-      hurt: {src:'sprites/berserker/hurt.png', cell:[97, 81], cols:6, count:6, anchor:[55, 80]}
+      idle: {src:'sprites/berserker/idle.png', cell:[68, 81], cols:8, count:22, anchor:[34, 81]},
+      walk: {src:'sprites/berserker/walk.png', cell:[70, 81], cols:8, count:24, anchor:[35, 81]},
+      attack: {src:'sprites/berserker/attack.png', cell:[87, 79], cols:8, count:8, anchor:[43, 79]},
+      hurt: {src:'sprites/berserker/hurt.png', cell:[80, 79], cols:6, count:6, anchor:[37, 79]}
     }},
     wizard: { actions: {
       idle:   { src: 'sprites/wizard/idle.png',   cell: [52, 80], cols: 8, count: 8,  anchor: [37, 80] },
@@ -125,12 +125,10 @@ const Game = (() => {
 
   function press(key) { parent.postMessage({ type: 'plaza-key', key }, '*'); }
 
-  function loopFrame(count, t, fps, cap) {
-    const n = Math.min(count, cap);
-    const i = Math.floor(Math.max(0, t) * fps) % n;
-    if (n === count) return i;
-    return Math.min(count - 1, Math.round(i * (count - 1) / (n - 1)));
-  }
+  const IDLE_FPS = 12;
+  const walkFps = (count) => count > 16 ? 24 : 14; // long sheets hold two strides, short ones a single stride
+
+  function loopFrame(count, t, fps) { return Math.floor(Math.max(0, t) * fps) % count; }
 
   function actionOf(f) {
     const cs = CLASS_SPRITES[f.cls] || CLASS_SPRITES.wizard;
@@ -145,8 +143,8 @@ const Game = (() => {
       const p = 1 - Math.max(0, f.attackT) / 0.35;
       return [def, Math.min(def.count - 1, Math.floor(p * def.count))];
     }
-    if (f.moving) return [cs.actions.walk, loopFrame(cs.actions.walk.count, snap.t + (f.phase || 0), 10, 8)];
-    return [cs.actions.idle, loopFrame(cs.actions.idle.count, snap.t + (f.phase || 0), 6, 8)];
+    if (f.moving) return [cs.actions.walk, loopFrame(cs.actions.walk.count, snap.t + (f.phase || 0), walkFps(cs.actions.walk.count))];
+    return [cs.actions.idle, loopFrame(cs.actions.idle.count, snap.t + (f.phase || 0), IDLE_FPS)];
   }
 
   function blit(def, idx, flash, size) {

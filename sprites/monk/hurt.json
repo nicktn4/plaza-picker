@@ -1,19 +1,17 @@
 {
   "name": "monk-hurt",
-  "art_source": "code",
-  "disclosure": "code-drawn, no image model",
-  "fps": 12,
+  "art_source": "grok",
   "frameCount": 6,
   "loop": false,
   "encodedAnchor": [
-    31,
+    22,
     72
   ],
   "fallback": {
     "type": "png-atlas",
     "cellSize": [
-      49,
-      74
+      44,
+      72
     ],
     "pages": [
       {

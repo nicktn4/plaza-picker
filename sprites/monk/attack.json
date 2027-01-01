@@ -1,19 +1,17 @@
 {
   "name": "monk-attack",
-  "art_source": "code",
-  "disclosure": "code-drawn, no image model",
-  "fps": 22.86,
+  "art_source": "grok",
   "frameCount": 8,
   "loop": false,
   "encodedAnchor": [
-    23,
-    73
+    22,
+    72
   ],
   "fallback": {
     "type": "png-atlas",
     "cellSize": [
-      79,
-      75
+      58,
+      72
     ],
     "pages": [
       {

@@ -506,7 +506,7 @@ function face(id){ // head and shoulders cut from the idle sheet
   c.getContext('2d').drawImage(d.img,d.anchor[0]-19+(FACE_SHIFT[id]||0),d.anchor[1]-(FACE_TOP[id]||78),38,38,0,0,38,38);
   return faces[id]=c.toDataURL();
 }
-const FACE_TOP={wizard:72,knight:70,rogue:78,archer:78,lancer:75,mystic:75,monk:73,berserker:77}, FACE_SHIFT={wizard:-4,knight:1,rogue:-4,archer:3};
+const FACE_TOP={wizard:72,knight:70,rogue:78,archer:78,lancer:77,mystic:76,monk:73,berserker:80}, FACE_SHIFT={wizard:-8,knight:-7,rogue:-4,archer:3,lancer:4};
 function portrait(n){ const c=classOf(n), i=el('img','pic'); i.alt=''; i.src=face(c.id)||'data:,'; i.style.setProperty('--c',`color-mix(in srgb, ${c.color} 45%, #1d1440)`); return i; }
 function renderRoster(){
   $('#count').textContent=names.length===1?'1 name':`${names.length} names`;
@@ -829,30 +829,30 @@ function drawBackground(t){
    Cell sizes / anchors / counts taken from each package's animation.json.
    Front-facing sets: horizontal flip for left-facing fighters. ---- */
 const CLASS_SPRITES={
-  // code-drawn sets from art/code-classes/draw_classes.py
+  // painted by Grok, packed by art/pack_fighters.py
   lancer:{ ready:false, loaded:0, actions:{
-    idle: {src:'sprites/lancer/idle.png', cell:[77, 103], cols:8, count:8, anchor:[37, 96]},
-    walk: {src:'sprites/lancer/walk.png', cell:[81, 105], cols:8, count:8, anchor:[41, 99]},
-    attack: {src:'sprites/lancer/attack.png', cell:[133, 102], cols:8, count:8, anchor:[38, 96]},
-    hurt: {src:'sprites/lancer/hurt.png', cell:[74, 103], cols:6, count:6, anchor:[37, 96]}
+    idle: {src:'sprites/lancer/idle.png', cell:[64, 83], cols:8, count:48, anchor:[34, 83]},
+    walk: {src:'sprites/lancer/walk.png', cell:[60, 85], cols:8, count:32, anchor:[30, 85]},
+    attack: {src:'sprites/lancer/attack.png', cell:[110, 88], cols:8, count:8, anchor:[35, 88]},
+    hurt: {src:'sprites/lancer/hurt.png', cell:[68, 93], cols:6, count:6, anchor:[35, 93]}
   }},
   mystic:{ ready:false, loaded:0, actions:{
-    idle: {src:'sprites/mystic/idle.png', cell:[55, 80], cols:8, count:8, anchor:[23, 75]},
-    walk: {src:'sprites/mystic/walk.png', cell:[57, 81], cols:8, count:8, anchor:[25, 77]},
-    attack: {src:'sprites/mystic/attack.png', cell:[89, 97], cols:8, count:8, anchor:[26, 93]},
-    hurt: {src:'sprites/mystic/hurt.png', cell:[64, 78], cols:6, count:6, anchor:[35, 74]}
+    idle: {src:'sprites/mystic/idle.png', cell:[53, 76], cols:8, count:11, anchor:[22, 76]},
+    walk: {src:'sprites/mystic/walk.png', cell:[54, 76], cols:8, count:14, anchor:[22, 76]},
+    attack: {src:'sprites/mystic/attack.png', cell:[88, 77], cols:8, count:8, anchor:[36, 77]},
+    hurt: {src:'sprites/mystic/hurt.png', cell:[61, 76], cols:6, count:6, anchor:[27, 76]}
   }},
   monk:{ ready:false, loaded:0, actions:{
-    idle: {src:'sprites/monk/idle.png', cell:[38, 75], cols:8, count:8, anchor:[19, 73]},
-    walk: {src:'sprites/monk/walk.png', cell:[42, 78], cols:8, count:8, anchor:[21, 76]},
-    attack: {src:'sprites/monk/attack.png', cell:[79, 75], cols:8, count:8, anchor:[23, 73]},
-    hurt: {src:'sprites/monk/hurt.png', cell:[49, 74], cols:6, count:6, anchor:[31, 72]}
+    idle: {src:'sprites/monk/idle.png', cell:[35, 72], cols:8, count:47, anchor:[17, 72]},
+    walk: {src:'sprites/monk/walk.png', cell:[36, 73], cols:8, count:29, anchor:[17, 73]},
+    attack: {src:'sprites/monk/attack.png', cell:[58, 72], cols:8, count:8, anchor:[22, 72]},
+    hurt: {src:'sprites/monk/hurt.png', cell:[44, 72], cols:6, count:6, anchor:[22, 72]}
   }},
   berserker:{ ready:false, loaded:0, actions:{
-    idle: {src:'sprites/berserker/idle.png', cell:[88, 82], cols:8, count:8, anchor:[44, 81]},
-    walk: {src:'sprites/berserker/walk.png', cell:[90, 85], cols:8, count:8, anchor:[45, 84]},
-    attack: {src:'sprites/berserker/attack.png', cell:[109, 82], cols:8, count:8, anchor:[47, 81]},
-    hurt: {src:'sprites/berserker/hurt.png', cell:[97, 81], cols:6, count:6, anchor:[55, 80]}
+    idle: {src:'sprites/berserker/idle.png', cell:[68, 81], cols:8, count:22, anchor:[34, 81]},
+    walk: {src:'sprites/berserker/walk.png', cell:[70, 81], cols:8, count:24, anchor:[35, 81]},
+    attack: {src:'sprites/berserker/attack.png', cell:[87, 79], cols:8, count:8, anchor:[43, 79]},
+    hurt: {src:'sprites/berserker/hurt.png', cell:[80, 79], cols:6, count:6, anchor:[37, 79]}
   }},
   wizard:{ ready:false, loaded:0, actions:{
     idle:  {src:'sprites/wizard/idle.png',   cell:[52,80], cols:8, count:8,  anchor:[37,80]},
@@ -895,7 +895,7 @@ function drawAtlasFighter(f,t,cs){
   if(!f.alive){ def=cs.actions.hurt; idx=def.count-1; }
   else if(f.hurtT>0){ def=cs.actions.hurt; idx=Math.min(def.count-1, Math.floor((.5-f.hurtT)/.5*def.count)); }
   else if(f.attackT>0){ def=cs.actions.attack; idx=Math.min(def.count-1, Math.floor((.35-f.attackT)/.35*def.count)); }
-  else if(f.moving){ def=cs.actions.walk; idx=Math.floor(t*12)%def.count; }
+  else if(f.moving){ def=cs.actions.walk; idx=Math.floor(t*(def.count>16?24:14))%def.count; }
   else { def=cs.actions.idle; idx=Math.floor(t*12)%def.count; }
   if(!f.alive){ ctx.translate(f.x, f.y+5); ctx.scale(1, Math.max(.35, 1-f.koT*1.4)); ctx.translate(-f.x, -(f.y+5)); }
   ctx.imageSmoothingEnabled=false;

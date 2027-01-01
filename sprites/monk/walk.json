@@ -1,25 +1,23 @@
 {
   "name": "monk-walk",
-  "art_source": "code",
-  "disclosure": "code-drawn, no image model",
-  "fps": 10,
-  "frameCount": 8,
+  "art_source": "grok",
+  "frameCount": 29,
   "loop": true,
   "encodedAnchor": [
-    21,
-    76
+    17,
+    73
   ],
   "fallback": {
     "type": "png-atlas",
     "cellSize": [
-      42,
-      78
+      36,
+      73
     ],
     "pages": [
       {
         "file": "walk.png",
         "firstFrame": 0,
-        "frameCount": 8,
+        "frameCount": 29,
         "columns": 8
       }
     ]

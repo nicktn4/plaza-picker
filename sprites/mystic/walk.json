@@ -1,25 +1,23 @@
 {
   "name": "mystic-walk",
-  "art_source": "code",
-  "disclosure": "code-drawn, no image model",
-  "fps": 10,
-  "frameCount": 8,
+  "art_source": "grok",
+  "frameCount": 14,
   "loop": true,
   "encodedAnchor": [
-    25,
-    77
+    22,
+    76
   ],
   "fallback": {
     "type": "png-atlas",
     "cellSize": [
-      57,
-      81
+      54,
+      76
     ],
     "pages": [
       {
         "file": "walk.png",
         "firstFrame": 0,
-        "frameCount": 8,
+        "frameCount": 14,
         "columns": 8
       }
     ]

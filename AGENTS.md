@@ -5,8 +5,8 @@ Static browser game served by nginx. No backend, package manager, build step or 
 - `index.html`: roster, game rules, commentary, and every word on screen (labels are drawn on a canvas over the stage). Also the fallback renderer. Posts a snapshot to the stage each frame.
 - `fonts/`: bundled fonts with their licences.
 - `battle-stage.js`: source for the fighter drawing in the WebGL2 stage.
-- `stage.html`: generated, with `battle-stage.js` inlined by `../tools/agent-sprite-forge/skills/generate2dmap/scripts/top_down.py build --data ../art/plaza-pilot/pack-2 --game battle-stage.js --title "Plaza Picker" --output stage.html --overwrite`. `pack-2` comes from `../art/plaza-pilot/paint_ground.py`. Don't hand-edit it; change `battle-stage.js` and rebuild, or say so if you can't rebuild.
-- `sprites/`, `plaza.png`: art assets. Lancer, mystic, monk and berserker come from `../art/code-classes/draw_classes.py`; cell sizes and anchors are listed in both `index.html` and `battle-stage.js`.
+- `stage.html`: generated, with `battle-stage.js` inlined by `../tools/agent-sprite-forge/skills/generate2dmap/scripts/top_down.py build --data ../art/plaza-pilot/pack-2 --game battle-stage.js --title "Plaza Picker" --output stage.html --overwrite`. `pack-2` comes from `../art/plaza-pilot/paint_ground.py` (light, normals), then `fit_floor.py` (the Grok-painted floor). Don't hand-edit it; change `battle-stage.js` and rebuild, or say so if you can't rebuild.
+- `sprites/`, `plaza.png`: art assets. All eight classes are painted and animated by Grok; lancer, mystic, monk and berserker are packed by `../art/pack_fighters.py`, which also updates the sprite tables; cell sizes and anchors are listed in both `index.html` and `battle-stage.js`.
 
 ## Commands
 - Run without Docker: `npx --yes http-server -p 5691 -c-1` (in the background; Python is not installed on this PC), then open http://localhost:5691

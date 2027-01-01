@@ -43,10 +43,9 @@ python3 -m http.server 5691
 ## Art note
 
 The plaza is the living Agent Sprite Forge map (wind, lamps, banners, petals)
-in `stage.html`. Wizard, knight, rogue and archer are
-forge chibi sets in `sprites/`. Lancer, mystic, monk and berserker are code-drawn
-(no image model) and can be replaced with forge sets of the same layout. The browser
+in `stage.html`. All eight classes are chibi pixel sets in
+`sprites/`, painted and animated with Grok. The browser
 draws the plaza with WebGL2, so the nginx container does not need a GPU.
-`plaza.png` is the still fallback if WebGL is missing. The ground is code-drawn.
+`plaza.png` is the still fallback if WebGL is missing. The ground is painted by Grok.
 Fonts (Jersey 15, Nunito) are bundled in `fonts/` under the SIL Open Font License. No frames or assets
 were taken from the reference Short.

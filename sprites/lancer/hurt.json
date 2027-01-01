@@ -1,19 +1,17 @@
 {
   "name": "lancer-hurt",
-  "art_source": "code",
-  "disclosure": "code-drawn, no image model",
-  "fps": 12,
+  "art_source": "grok",
   "frameCount": 6,
   "loop": false,
   "encodedAnchor": [
-    37,
-    96
+    35,
+    93
   ],
   "fallback": {
     "type": "png-atlas",
     "cellSize": [
-      74,
-      103
+      68,
+      93
     ],
     "pages": [
       {

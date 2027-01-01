@@ -1,25 +1,23 @@
 {
   "name": "berserker-idle",
-  "art_source": "code",
-  "disclosure": "code-drawn, no image model",
-  "fps": 6,
-  "frameCount": 8,
+  "art_source": "grok",
+  "frameCount": 22,
   "loop": true,
   "encodedAnchor": [
-    44,
+    34,
     81
   ],
   "fallback": {
     "type": "png-atlas",
     "cellSize": [
-      88,
-      82
+      68,
+      81
     ],
     "pages": [
       {
         "file": "idle.png",
         "firstFrame": 0,
-        "frameCount": 8,
+        "frameCount": 22,
         "columns": 8
       }
     ]
