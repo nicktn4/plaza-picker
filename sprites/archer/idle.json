@@ -1,0 +1,920 @@
+{
+  "schemaVersion": "3.0",
+  "name": "front-idle",
+  "sourceSize": [
+    69,
+    82
+  ],
+  "sourceAnchor": [
+    33.0,
+    81.0
+  ],
+  "inputFrameSize": [
+    69,
+    82
+  ],
+  "sourceRect": [
+    1.0,
+    1.0,
+    66.0,
+    80.0
+  ],
+  "sourceRectFormat": "x,y,width,height",
+  "encodedSize": [
+    66,
+    80
+  ],
+  "contentSize": [
+    66,
+    80
+  ],
+  "encodedAnchor": [
+    32.0,
+    80.0
+  ],
+  "registration": {
+    "mode": "fixed-envelope",
+    "legacyMode": "fixed-union-envelope"
+  },
+  "fps": 12.0,
+  "fpsRational": "12/1",
+  "frameCount": 82,
+  "durationSeconds": 6.833333333333333,
+  "loop": true,
+  "reviewStatus": "accepted",
+  "hitEvents": [],
+  "poster": {
+    "file": "front-idle-poster.png",
+    "bytes": 4170,
+    "sha256": "e7e1fc6192500992ee3d6451ed2248469602ae8295d9546a8c6e850379a2f954"
+  },
+  "fallback": {
+    "type": "png-atlas",
+    "cellSize": [
+      66,
+      80
+    ],
+    "pages": [
+      {
+        "file": "front-idle-atlas-00.png",
+        "bytes": 122944,
+        "sha256": "878cc756afd4f104d86b87c0ec2f39afa80d7b493d024aca0ecb71929b6f18f8",
+        "firstFrame": 0,
+        "frameCount": 82,
+        "columns": 8
+      }
+    ]
+  },
+  "webm": {
+    "file": "front-idle.webm",
+    "bytes": 62701,
+    "sha256": "b5ec49bb541ed3f05cefefdfdb0d2f80768ad47a06e261b93e03d1a01e817ee8",
+    "mimeType": "video/webm",
+    "codec": "vp9",
+    "alpha": "native-vp9",
+    "pixFmt": "yuva420p",
+    "width": 66,
+    "height": 80,
+    "crf": 18,
+    "keyint": 82,
+    "keyframes": [
+      0
+    ],
+    "frameCount": 82,
+    "fps": "12/1",
+    "durationMs": 6833.333333333333,
+    "requiresAlphaPlaybackVerification": true,
+    "fullDecodePassed": true
+  },
+  "packedAlpha": {
+    "file": "front-idle-packed.mp4",
+    "bytes": 89740,
+    "sha256": "933c40ac52bd1757b6e94e0e22c6ee0b62e8dc44ca046a5146dcfb4fd638c50b",
+    "mimeType": "video/mp4",
+    "codec": "h264",
+    "profile": "main",
+    "layout": "rgb-left-alpha-right",
+    "width": 66,
+    "height": 80,
+    "halfWidth": 66,
+    "halfHeight": 80,
+    "encodedSize": [
+      132,
+      80
+    ],
+    "requiresCompositor": true,
+    "crf": 12,
+    "keyint": 82,
+    "keyframes": [
+      0
+    ],
+    "frameCount": 82,
+    "fps": "12/1",
+    "durationMs": 6833.333333333333,
+    "closedGop": true,
+    "fullDecodePassed": true
+  },
+  "qa": {
+    "status": "pass",
+    "method": "engine_export package: forge_matte.matte_qa key-residue gate on every packaged source frame (alpha <= 16 cleared, D18; key from flag, D17); body-bounds and premultiplied seam diagnostics; selection, registration and review bound by sha256; forge_av encoders verify packet counts and keyframes; every encoded file is decoded completely",
+    "notProven": [
+      "Visual identity, contact and gait quality: a low seam ratio or stable bounds do not prove a seamless cycle or a planted foot.",
+      "Playback of the encoded files: run engine_export.py verify to decode them and compare them with the atlas, then validate_animation.py.",
+      "Browser, Safari, WebGL or iPhone playback, decoder throughput and memory on target devices.",
+      "Key-residue thresholds were set on one clip (report v2); unusual keys or costumes need a look."
+    ],
+    "checks": [
+      {
+        "id": "opaque_key_px",
+        "value": 0,
+        "threshold": 0,
+        "status": "pass"
+      },
+      {
+        "id": "outer_ring_spill_fraction",
+        "value": 0.0,
+        "threshold": 0.01,
+        "status": "pass"
+      },
+      {
+        "id": "semitransparent_fraction",
+        "status": "pass",
+        "value": 0.0,
+        "threshold": null
+      },
+      {
+        "id": "enclosed_key_pockets",
+        "value": 0,
+        "threshold": 0,
+        "status": "pass"
+      },
+      {
+        "id": "blank_frames",
+        "status": "pass",
+        "value": [],
+        "threshold": []
+      },
+      {
+        "id": "edge_touch_frames",
+        "status": "pass",
+        "value": [],
+        "threshold": []
+      },
+      {
+        "id": "loop_seam_over_p95",
+        "value": 0.862079,
+        "threshold": 1.1,
+        "status": "pass"
+      },
+      {
+        "id": "selection_hashes",
+        "status": "pass",
+        "value": "553fa4471f8a8f752b2e2f412e31c13e6dd755e279cf35c68877b1de22942281",
+        "threshold": null
+      },
+      {
+        "id": "registration",
+        "status": "skipped",
+        "value": null,
+        "threshold": null
+      },
+      {
+        "id": "fps_cap",
+        "status": "pass",
+        "value": "12/1",
+        "threshold": "60/1"
+      },
+      {
+        "id": "full_decode_front-idle.webm",
+        "status": "pass",
+        "value": 82,
+        "threshold": 82
+      },
+      {
+        "id": "full_decode_front-idle-packed.mp4",
+        "status": "pass",
+        "value": 82,
+        "threshold": 82
+      },
+      {
+        "id": "review_verdict",
+        "status": "pass",
+        "value": "accepted",
+        "threshold": "accepted"
+      }
+    ],
+    "inputs": [
+      {
+        "path": "frame_000000.png",
+        "sha256": "c3f6548dfa023499d9e2a322945bc65f31ee549f3cb431d76f6a0ad66b35cd35",
+        "bytes": 4195
+      },
+      {
+        "path": "frame_000002.png",
+        "sha256": "29bd9ad80dc063245cdeed2c453d13cc175f07f119137275a92e01054024318a",
+        "bytes": 4258
+      },
+      {
+        "path": "frame_000004.png",
+        "sha256": "465e44229101bb6c3a9270532247f39c983455f6cb3b01e5efc3392aa81f43fd",
+        "bytes": 4193
+      },
+      {
+        "path": "frame_000006.png",
+        "sha256": "93d8507b0f0151e76c2e8907434fb9e88ecc1715399675049815e8767f596637",
+        "bytes": 4176
+      },
+      {
+        "path": "frame_000008.png",
+        "sha256": "25d302f751b7dc51754a20b35f62f73b0023cd7cd40354d8a4152bae088c9aa6",
+        "bytes": 4253
+      },
+      {
+        "path": "frame_000010.png",
+        "sha256": "5a6d3a2baed17a05040d5826179ee21303e851157fb49e9f764e2e67080f930a",
+        "bytes": 4202
+      },
+      {
+        "path": "frame_000012.png",
+        "sha256": "66c2cb88e8d34821501a6b570a7171fb4d57788937066e15cd38c6692ee624eb",
+        "bytes": 4217
+      },
+      {
+        "path": "frame_000014.png",
+        "sha256": "fe78d26c2646fa044850605b233e629b2990f58abdb60a84714c95f753495fc8",
+        "bytes": 4207
+      },
+      {
+        "path": "frame_000016.png",
+        "sha256": "85523fd2cf3633f56e9ba7392f6ab54d250495deac8c9f6042fec2dac63c95a8",
+        "bytes": 4227
+      },
+      {
+        "path": "frame_000018.png",
+        "sha256": "61ee3b1cec1206e676eff944692ea956611cd350a16639fc3b4ec28bf25d6558",
+        "bytes": 4279
+      },
+      {
+        "path": "frame_000020.png",
+        "sha256": "761476812623cf0b55a8455668c1bbb597e41460698e8546f3fd9be8b5a0e335",
+        "bytes": 4258
+      },
+      {
+        "path": "frame_000022.png",
+        "sha256": "6af64ca539b0408dd951be532b3bdc30667cf350288dcb6cafe2ba0c9a15e263",
+        "bytes": 4249
+      },
+      {
+        "path": "frame_000024.png",
+        "sha256": "b87c4f6241d0226b14460443b65dbf30b7676d8af3f48c752c31379595ce797d",
+        "bytes": 4204
+      },
+      {
+        "path": "frame_000026.png",
+        "sha256": "c537cfd575165b5a1f3fab6b2276e1e04e60db6a4ce3a659541983d568e88f59",
+        "bytes": 4132
+      },
+      {
+        "path": "frame_000028.png",
+        "sha256": "a02837f14b95811a643344d362a4722f9182cc3dd340d38945579a8ced437bc6",
+        "bytes": 4215
+      },
+      {
+        "path": "frame_000030.png",
+        "sha256": "f79daed3729f93a6ad270ce625953e3b6a585da99cb817c0b9c2c07da6c674a4",
+        "bytes": 4207
+      },
+      {
+        "path": "frame_000032.png",
+        "sha256": "5871424889ca2c9b0f83ab626c73e5e04d0c1d33afb961ccf24f8a7d944f1a33",
+        "bytes": 4211
+      },
+      {
+        "path": "frame_000034.png",
+        "sha256": "f6a3c6988fe4c6269fa087b789a3e4d5f54fe3c78325b47c80672fa6a1445d2c",
+        "bytes": 4298
+      },
+      {
+        "path": "frame_000036.png",
+        "sha256": "28b55f4b2bb9d76ffb5f5912b7978c26407ceac5c9b4c62b02246f28c5ea224a",
+        "bytes": 4226
+      },
+      {
+        "path": "frame_000038.png",
+        "sha256": "5ecefca65efd658d3ff2fefcbcd615e29aa7324b5010ece03981d239e7dae3ff",
+        "bytes": 4282
+      },
+      {
+        "path": "frame_000040.png",
+        "sha256": "bf5d32e8ff5bf1b2d94752fa90654404d56e1346bb965b1fcbcbf4f45870aeb1",
+        "bytes": 4209
+      },
+      {
+        "path": "frame_000043.png",
+        "sha256": "f447bf279abb3ba9cb202a5d9e0ed0f847ef6031bfafd91892f161aeb4227f1b",
+        "bytes": 4237
+      },
+      {
+        "path": "frame_000045.png",
+        "sha256": "b1324e1f6753a8fac09baff98c220c956f90a04d8a2cc90e1e72101cf11b03e1",
+        "bytes": 4251
+      },
+      {
+        "path": "frame_000047.png",
+        "sha256": "6cd166793cbee6a5f17b2a15899cd425476d9350d0a3f6bc91cf8de31ceaebd3",
+        "bytes": 4191
+      },
+      {
+        "path": "frame_000049.png",
+        "sha256": "4963d3e3857967b96536ae0a647e13215eeca06dbcb4db342ab4b390de6d92e1",
+        "bytes": 4312
+      },
+      {
+        "path": "frame_000051.png",
+        "sha256": "e485b05761f007b4d7bd7462add291d016390555e3b1a4736fb69917bf270955",
+        "bytes": 4261
+      },
+      {
+        "path": "frame_000053.png",
+        "sha256": "04811bbeb36e42acca4e6033fa9dcbd7e0784db5c843b81c1bf37e9a11b028ee",
+        "bytes": 4252
+      },
+      {
+        "path": "frame_000055.png",
+        "sha256": "77af609ba6668788e5abd038bb8dd9aac32471bf1743ef0ae56981b4e32cc1cb",
+        "bytes": 4200
+      },
+      {
+        "path": "frame_000057.png",
+        "sha256": "c60f6062262557f82581458a01a772a3f0ebb21575bb5781dd8b21c510b59abc",
+        "bytes": 4266
+      },
+      {
+        "path": "frame_000059.png",
+        "sha256": "a7833883ffecde77d25435d2f65e66ace3b9220a23880ada870721ff71338240",
+        "bytes": 4216
+      },
+      {
+        "path": "frame_000061.png",
+        "sha256": "373d079b00226fd464b12f31bdbc0774cf7f14f2d57f331bf1d19833703a387c",
+        "bytes": 4214
+      },
+      {
+        "path": "frame_000063.png",
+        "sha256": "e39694497fa94d82356f2484bc18f093770a157aeb7025e11fb80cbe34df08c5",
+        "bytes": 4227
+      },
+      {
+        "path": "frame_000065.png",
+        "sha256": "3b41a68f07e9f942e9e79f5acb4afb85c31d9923fede449c01a66a24c4cdfd8c",
+        "bytes": 4317
+      },
+      {
+        "path": "frame_000067.png",
+        "sha256": "3def5bb9bdc9c314639c0b4ee70affe5eaca962b40b90d779a8f9d6d33e45d74",
+        "bytes": 4292
+      },
+      {
+        "path": "frame_000069.png",
+        "sha256": "fad1574862155b2cf6e9f223023550b1ef24741bcb8fd40463d7c1a18472ed71",
+        "bytes": 4323
+      },
+      {
+        "path": "frame_000071.png",
+        "sha256": "44bc74a854d029084b0a72b84a4c026ffc53a09a44eb3a1413f5b7060155b2af",
+        "bytes": 4254
+      },
+      {
+        "path": "frame_000073.png",
+        "sha256": "d1c240112e1df7deb410b1b4012f6ffd69c76bfa35b9828ef1c2890d00dd0945",
+        "bytes": 4238
+      },
+      {
+        "path": "frame_000075.png",
+        "sha256": "fcd8c1926cd74df68f351f1b9d5cc8a4fd15d5255a8d54ca7361472c425d2a98",
+        "bytes": 4281
+      },
+      {
+        "path": "frame_000077.png",
+        "sha256": "cd2d54eebc37619c35f5185aef406f1b335f3bab49212d9288030ea39e980db1",
+        "bytes": 4265
+      },
+      {
+        "path": "frame_000079.png",
+        "sha256": "cfd4da3907d659368fcb43cd552a9e7786dbcaf6b230b8fe4ca27d1409a6c710",
+        "bytes": 4166
+      },
+      {
+        "path": "frame_000081.png",
+        "sha256": "68d659c2652d5f359522f22c46bdcb5c3cb0925360dcde6e776a0a51bec7bdf4",
+        "bytes": 4185
+      },
+      {
+        "path": "frame_000083.png",
+        "sha256": "b060cade0773abec76f95da66a57d51e771b713b46dff13a01b0215ef48b1506",
+        "bytes": 4187
+      },
+      {
+        "path": "selection.json",
+        "sha256": "553fa4471f8a8f752b2e2f412e31c13e6dd755e279cf35c68877b1de22942281",
+        "bytes": 10030
+      },
+      {
+        "path": "review-verdict-001.json",
+        "sha256": "17959b24f8c0c0cfd9b746646717b76a860301abc36aa88058613298adf90328",
+        "bytes": 560
+      }
+    ],
+    "outputs": [
+      {
+        "path": "front-idle-poster.png",
+        "sha256": "e7e1fc6192500992ee3d6451ed2248469602ae8295d9546a8c6e850379a2f954",
+        "bytes": 4170
+      },
+      {
+        "path": "front-idle-atlas-00.png",
+        "sha256": "878cc756afd4f104d86b87c0ec2f39afa80d7b493d024aca0ecb71929b6f18f8",
+        "bytes": 122944
+      },
+      {
+        "path": "front-idle.webm",
+        "sha256": "b5ec49bb541ed3f05cefefdfdb0d2f80768ad47a06e261b93e03d1a01e817ee8",
+        "bytes": 62701
+      },
+      {
+        "path": "front-idle-packed.mp4",
+        "sha256": "933c40ac52bd1757b6e94e0e22c6ee0b62e8dc44ca046a5146dcfb4fd638c50b",
+        "bytes": 89740
+      }
+    ],
+    "tool": {
+      "name": "engine_export.py",
+      "version": "1.2.2"
+    },
+    "loopRequested": true,
+    "frameCount": 82,
+    "durationSeconds": 6.833333333333333,
+    "blankFrames": [],
+    "edgeTouchFrames": [],
+    "boundsBottomSpanPx": 0,
+    "boundsCenterXSpanPx": 0.0,
+    "seamPremultipliedMAE": 0.006342,
+    "adjacentMedianMAE": 0.005277,
+    "seamToMedianRatio": 1.202,
+    "adjacentMaxMAE": 0.008875,
+    "notes": [
+      "Bounds bottom is a contact-drift proxy, not a tracked foot/root.",
+      "A similar first/last frame does not prove a seamless cycle or stable identity.",
+      "Airborne poses may legitimately change bottom position; review at runtime scale."
+    ],
+    "keyResidue": {
+      "key": [
+        255,
+        0,
+        255
+      ],
+      "framesMeasured": 42,
+      "opaqueKeyPx": 0,
+      "framesWithOpaqueKey": [],
+      "maxOuterRingSpillFraction": 0.0,
+      "framesOverRingSpill": [],
+      "maxSemitransparentFraction": 0.0,
+      "minSemitransparentFraction": 0.0,
+      "enclosedKeyPockets": 0,
+      "keyHuedPx": 0,
+      "limits": {
+        "opaqueKeyPx": 0,
+        "outerRingSpillFraction": 0.01
+      },
+      "thresholds": {
+        "key_tolerance": 48.0,
+        "spill_threshold": 20.0,
+        "min_pocket_area": 16,
+        "opaque_alpha": 128,
+        "spill_hue_balance": 0.5,
+        "alpha_floor": 16
+      },
+      "method": "forge_matte.matte_qa v1: straight-colour key distance and dominance on the keyed image; two-channel keys count spill only where the key channels are balanced; each frame measured on a copy with alpha <= 16 cleared, so invisible resampling halo is not counted (D18)"
+    },
+    "allowKeyResidue": false,
+    "keySource": "flag",
+    "seamReport": {
+      "frames": 82,
+      "seam": 1.733097,
+      "adjacent_median": 1.441998,
+      "adjacent_p95": 2.010369,
+      "adjacent_max": 2.425047,
+      "seam_over_median": 1.201872,
+      "seam_over_p95": 0.862079,
+      "method": "premultiplied RGBA mean absolute difference (0-255); seam = last -> first"
+    }
+  },
+  "inputFrames": [
+    {
+      "file": "frame_000000.png",
+      "bytes": 4195,
+      "sha256": "c3f6548dfa023499d9e2a322945bc65f31ee549f3cb431d76f6a0ad66b35cd35"
+    },
+    {
+      "file": "frame_000002.png",
+      "bytes": 4258,
+      "sha256": "29bd9ad80dc063245cdeed2c453d13cc175f07f119137275a92e01054024318a"
+    },
+    {
+      "file": "frame_000004.png",
+      "bytes": 4193,
+      "sha256": "465e44229101bb6c3a9270532247f39c983455f6cb3b01e5efc3392aa81f43fd"
+    },
+    {
+      "file": "frame_000006.png",
+      "bytes": 4176,
+      "sha256": "93d8507b0f0151e76c2e8907434fb9e88ecc1715399675049815e8767f596637"
+    },
+    {
+      "file": "frame_000008.png",
+      "bytes": 4253,
+      "sha256": "25d302f751b7dc51754a20b35f62f73b0023cd7cd40354d8a4152bae088c9aa6"
+    },
+    {
+      "file": "frame_000010.png",
+      "bytes": 4202,
+      "sha256": "5a6d3a2baed17a05040d5826179ee21303e851157fb49e9f764e2e67080f930a"
+    },
+    {
+      "file": "frame_000012.png",
+      "bytes": 4217,
+      "sha256": "66c2cb88e8d34821501a6b570a7171fb4d57788937066e15cd38c6692ee624eb"
+    },
+    {
+      "file": "frame_000014.png",
+      "bytes": 4207,
+      "sha256": "fe78d26c2646fa044850605b233e629b2990f58abdb60a84714c95f753495fc8"
+    },
+    {
+      "file": "frame_000016.png",
+      "bytes": 4227,
+      "sha256": "85523fd2cf3633f56e9ba7392f6ab54d250495deac8c9f6042fec2dac63c95a8"
+    },
+    {
+      "file": "frame_000018.png",
+      "bytes": 4279,
+      "sha256": "61ee3b1cec1206e676eff944692ea956611cd350a16639fc3b4ec28bf25d6558"
+    },
+    {
+      "file": "frame_000020.png",
+      "bytes": 4258,
+      "sha256": "761476812623cf0b55a8455668c1bbb597e41460698e8546f3fd9be8b5a0e335"
+    },
+    {
+      "file": "frame_000022.png",
+      "bytes": 4249,
+      "sha256": "6af64ca539b0408dd951be532b3bdc30667cf350288dcb6cafe2ba0c9a15e263"
+    },
+    {
+      "file": "frame_000024.png",
+      "bytes": 4204,
+      "sha256": "b87c4f6241d0226b14460443b65dbf30b7676d8af3f48c752c31379595ce797d"
+    },
+    {
+      "file": "frame_000026.png",
+      "bytes": 4132,
+      "sha256": "c537cfd575165b5a1f3fab6b2276e1e04e60db6a4ce3a659541983d568e88f59"
+    },
+    {
+      "file": "frame_000028.png",
+      "bytes": 4215,
+      "sha256": "a02837f14b95811a643344d362a4722f9182cc3dd340d38945579a8ced437bc6"
+    },
+    {
+      "file": "frame_000030.png",
+      "bytes": 4207,
+      "sha256": "f79daed3729f93a6ad270ce625953e3b6a585da99cb817c0b9c2c07da6c674a4"
+    },
+    {
+      "file": "frame_000032.png",
+      "bytes": 4211,
+      "sha256": "5871424889ca2c9b0f83ab626c73e5e04d0c1d33afb961ccf24f8a7d944f1a33"
+    },
+    {
+      "file": "frame_000034.png",
+      "bytes": 4298,
+      "sha256": "f6a3c6988fe4c6269fa087b789a3e4d5f54fe3c78325b47c80672fa6a1445d2c"
+    },
+    {
+      "file": "frame_000036.png",
+      "bytes": 4226,
+      "sha256": "28b55f4b2bb9d76ffb5f5912b7978c26407ceac5c9b4c62b02246f28c5ea224a"
+    },
+    {
+      "file": "frame_000038.png",
+      "bytes": 4282,
+      "sha256": "5ecefca65efd658d3ff2fefcbcd615e29aa7324b5010ece03981d239e7dae3ff"
+    },
+    {
+      "file": "frame_000040.png",
+      "bytes": 4209,
+      "sha256": "bf5d32e8ff5bf1b2d94752fa90654404d56e1346bb965b1fcbcbf4f45870aeb1"
+    },
+    {
+      "file": "frame_000043.png",
+      "bytes": 4237,
+      "sha256": "f447bf279abb3ba9cb202a5d9e0ed0f847ef6031bfafd91892f161aeb4227f1b"
+    },
+    {
+      "file": "frame_000045.png",
+      "bytes": 4251,
+      "sha256": "b1324e1f6753a8fac09baff98c220c956f90a04d8a2cc90e1e72101cf11b03e1"
+    },
+    {
+      "file": "frame_000047.png",
+      "bytes": 4191,
+      "sha256": "6cd166793cbee6a5f17b2a15899cd425476d9350d0a3f6bc91cf8de31ceaebd3"
+    },
+    {
+      "file": "frame_000049.png",
+      "bytes": 4312,
+      "sha256": "4963d3e3857967b96536ae0a647e13215eeca06dbcb4db342ab4b390de6d92e1"
+    },
+    {
+      "file": "frame_000051.png",
+      "bytes": 4261,
+      "sha256": "e485b05761f007b4d7bd7462add291d016390555e3b1a4736fb69917bf270955"
+    },
+    {
+      "file": "frame_000053.png",
+      "bytes": 4252,
+      "sha256": "04811bbeb36e42acca4e6033fa9dcbd7e0784db5c843b81c1bf37e9a11b028ee"
+    },
+    {
+      "file": "frame_000055.png",
+      "bytes": 4200,
+      "sha256": "77af609ba6668788e5abd038bb8dd9aac32471bf1743ef0ae56981b4e32cc1cb"
+    },
+    {
+      "file": "frame_000057.png",
+      "bytes": 4266,
+      "sha256": "c60f6062262557f82581458a01a772a3f0ebb21575bb5781dd8b21c510b59abc"
+    },
+    {
+      "file": "frame_000059.png",
+      "bytes": 4216,
+      "sha256": "a7833883ffecde77d25435d2f65e66ace3b9220a23880ada870721ff71338240"
+    },
+    {
+      "file": "frame_000061.png",
+      "bytes": 4214,
+      "sha256": "373d079b00226fd464b12f31bdbc0774cf7f14f2d57f331bf1d19833703a387c"
+    },
+    {
+      "file": "frame_000063.png",
+      "bytes": 4227,
+      "sha256": "e39694497fa94d82356f2484bc18f093770a157aeb7025e11fb80cbe34df08c5"
+    },
+    {
+      "file": "frame_000065.png",
+      "bytes": 4317,
+      "sha256": "3b41a68f07e9f942e9e79f5acb4afb85c31d9923fede449c01a66a24c4cdfd8c"
+    },
+    {
+      "file": "frame_000067.png",
+      "bytes": 4292,
+      "sha256": "3def5bb9bdc9c314639c0b4ee70affe5eaca962b40b90d779a8f9d6d33e45d74"
+    },
+    {
+      "file": "frame_000069.png",
+      "bytes": 4323,
+      "sha256": "fad1574862155b2cf6e9f223023550b1ef24741bcb8fd40463d7c1a18472ed71"
+    },
+    {
+      "file": "frame_000071.png",
+      "bytes": 4254,
+      "sha256": "44bc74a854d029084b0a72b84a4c026ffc53a09a44eb3a1413f5b7060155b2af"
+    },
+    {
+      "file": "frame_000073.png",
+      "bytes": 4238,
+      "sha256": "d1c240112e1df7deb410b1b4012f6ffd69c76bfa35b9828ef1c2890d00dd0945"
+    },
+    {
+      "file": "frame_000075.png",
+      "bytes": 4281,
+      "sha256": "fcd8c1926cd74df68f351f1b9d5cc8a4fd15d5255a8d54ca7361472c425d2a98"
+    },
+    {
+      "file": "frame_000077.png",
+      "bytes": 4265,
+      "sha256": "cd2d54eebc37619c35f5185aef406f1b335f3bab49212d9288030ea39e980db1"
+    },
+    {
+      "file": "frame_000079.png",
+      "bytes": 4166,
+      "sha256": "cfd4da3907d659368fcb43cd552a9e7786dbcaf6b230b8fe4ca27d1409a6c710"
+    },
+    {
+      "file": "frame_000081.png",
+      "bytes": 4185,
+      "sha256": "68d659c2652d5f359522f22c46bdcb5c3cb0925360dcde6e776a0a51bec7bdf4"
+    },
+    {
+      "file": "frame_000083.png",
+      "bytes": 4187,
+      "sha256": "b060cade0773abec76f95da66a57d51e771b713b46dff13a01b0215ef48b1506"
+    }
+  ],
+  "runtimeNotes": [
+    "Game logic owns hit timings, damage and root motion.",
+    "Packed MP4 has no native alpha; reconstruct RGB and alpha before displaying.",
+    "Keep sourceSize/sourceAnchor for world geometry when selecting smaller media.",
+    "Use the PNG poster until a decoded first frame exists; preload only current scene actions.",
+    "Packed halves are padded to even sizes: crop RGB at (0, 0, width, height) and alpha (red) at (halfWidth, 0, width, height).",
+    "durationsMs is the timeline; fps/fpsRational is the constant rate of the video transports."
+  ],
+  "sourceIndices": [
+    0,
+    2,
+    4,
+    6,
+    8,
+    10,
+    12,
+    14,
+    16,
+    18,
+    20,
+    22,
+    24,
+    26,
+    28,
+    30,
+    32,
+    34,
+    36,
+    38,
+    40,
+    43,
+    45,
+    47,
+    49,
+    51,
+    53,
+    55,
+    57,
+    59,
+    61,
+    63,
+    65,
+    67,
+    69,
+    71,
+    73,
+    75,
+    77,
+    79,
+    81,
+    83,
+    81,
+    79,
+    77,
+    75,
+    73,
+    71,
+    69,
+    67,
+    65,
+    63,
+    61,
+    59,
+    57,
+    55,
+    53,
+    51,
+    49,
+    47,
+    45,
+    43,
+    40,
+    38,
+    36,
+    34,
+    32,
+    30,
+    28,
+    26,
+    24,
+    22,
+    20,
+    18,
+    16,
+    14,
+    12,
+    10,
+    8,
+    6,
+    4,
+    2
+  ],
+  "durationsMs": [
+    83,
+    84,
+    83,
+    83,
+    84,
+    83,
+    83,
+    84,
+    83,
+    83,
+    84,
+    83,
+    83,
+    84,
+    83,
+    83,
+    84,
+    83,
+    83,
+    84,
+    83,
+    83,
+    84,
+    83,
+    83,
+    84,
+    83,
+    83,
+    84,
+    83,
+    83,
+    84,
+    83,
+    83,
+    84,
+    83,
+    83,
+    84,
+    83,
+    83,
+    84,
+    83,
+    83,
+    84,
+    83,
+    83,
+    84,
+    83,
+    83,
+    84,
+    83,
+    83,
+    84,
+    83,
+    83,
+    84,
+    83,
+    83,
+    84,
+    83,
+    83,
+    84,
+    83,
+    83,
+    84,
+    83,
+    83,
+    84,
+    83,
+    83,
+    84,
+    83,
+    83,
+    84,
+    83,
+    83,
+    84,
+    83,
+    83,
+    84,
+    83,
+    83
+  ],
+  "loopPolicy": "cycle",
+  "events": [
+    {
+      "name": "in",
+      "atMs": 0,
+      "frame": 0
+    },
+    {
+      "name": "end",
+      "atMs": 6833,
+      "frame": 81
+    }
+  ],
+  "sampling": "nearest",
+  "pixelArt": true,
+  "bodyHeightPx": 80.0,
+  "pingpongBaked": true,
+  "provenanceFile": "provenance.json",
+  "artSource": "video",
+  "placeholder": false
+}
