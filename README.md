@@ -42,10 +42,8 @@ python3 -m http.server 5691
 
 ## Art note
 
-The plaza is the living Agent Sprite Forge map (wind, lamps, banners, petals)
-in `stage.html`. All eight classes are chibi pixel sets in
-`sprites/`, painted and animated with Grok. The browser
-draws the plaza with WebGL2, so the nginx container does not need a GPU.
-`plaza.png` is the still fallback if WebGL is missing. The ground is painted by Grok.
+The plaza (`plaza/`) and all eight fighters (`sprites/`) are painted with Grok, and the
+fighters are animated from Grok video clips. The browser draws everything on one canvas
+at the screen's own resolution, so no WebGL or GPU is needed in the container.
 Fonts (Jersey 15, Nunito) are bundled in `fonts/` under the SIL Open Font License. No frames or assets
 were taken from the reference Short.

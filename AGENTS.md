@@ -2,17 +2,16 @@
 
 Static browser game served by nginx. No backend, package manager, build step or test suite.
 
-- `index.html`: roster, game rules, commentary, and every word on screen (labels are drawn on a canvas over the stage). Also the fallback renderer. Posts a snapshot to the stage each frame.
+- `index.html`: everything that runs: roster, game rules, commentary and drawing. One 2D canvas at the screen's own resolution draws the plaza, fighters, effects and labels in 960x540 world units.
+- `sprites/<class>/<action>.webp`: all eight fighters, painted and animated by Grok, 216 px a body. Written by `../art/pack_fighters.py`, which also rewrites the `SHEETS` table between the `fighters:start` and `fighters:end` marks in `index.html`. Don't hand-edit either.
+- `plaza/`: the plaza at 1920x1080 (`ground.webp`) and the trees, lamps and banners that stand in front of fighters or sway. Written by `../art/plaza-pilot/bake_plaza.py`. If you move something in `PROPS`, move its shadow in that script too.
 - `fonts/`: bundled fonts with their licences.
-- `battle-stage.js`: source for the fighter drawing in the WebGL2 stage.
-- `stage.html`: generated, with `battle-stage.js` inlined by `../tools/agent-sprite-forge/skills/generate2dmap/scripts/top_down.py build --data ../art/plaza-pilot/pack-2 --game battle-stage.js --title "Plaza Picker" --output stage.html --overwrite`. `pack-2` comes from `../art/plaza-pilot/paint_ground.py` (light, normals), then `fit_floor.py` (the Grok-painted floor). Don't hand-edit it; change `battle-stage.js` and rebuild, or say so if you can't rebuild.
-- `sprites/`, `plaza.png`: art assets. All eight classes are painted and animated by Grok; lancer, mystic, monk and berserker are packed by `../art/pack_fighters.py`, which also updates the sprite tables; cell sizes and anchors are listed in both `index.html` and `battle-stage.js`.
 
 ## Commands
 - Run without Docker: `npx --yes http-server -p 5691 -c-1` (in the background; Python is not installed on this PC), then open http://localhost:5691
 - Build and run a local image: `docker build -t plaza-picker:dev .` then `docker run -d --name plaza-picker-dev -p 5691:80 plaza-picker:dev`
 - Logs: `docker logs --tail=100 plaza-picker-dev`
-- Syntax check: `node --check battle-stage.js`
+- Syntax check: copy the `<script>` from `index.html` to a temporary `.js` file and run `node --check` on it
 - `docker compose up -d --build` is for the server: it needs the external networks `mediarrnetwork` and `revproxy`.
 
 ## Workflow
