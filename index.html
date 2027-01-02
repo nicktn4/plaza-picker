@@ -240,7 +240,9 @@ const MAX_HP=100, RANGED=150, MELEE=56, LANCE=72, REACH_SLACK=12, BODY_GAP=52, D
 const INTRO=2.1, KO_TIME=1.3, WALK_SPEED=210, CHAMPION_HEAL=40, AUTO_WAIT=3.2, MAX_NAME=24;
 const ATTACK_TIME=.5, HIT_AT=.2;                          // a swing lands part-way through, when the weapon arrives
 const HURT_TIME=.38, HURT_REST=.8;                       // the hurt pose never cuts off an attack, and never repeats back to back
-const CROWDED=12, LAST_FEW=5;                             // above this many, only the busy fighters and the last few wear a name
+const CROWDED=12, NAMES_BACK=12, LAST_FEW=5;              // a crowd starts above CROWDED; everyone wears a name again from NAMES_BACK, and every hit gets a number from LAST_FEW
+const CROWD_NUMBER=27, CROWD_SPARKS=3, BAR_FROM=50;       // smaller numbers and fewer sparks in a crowd, and no health bar until it matters
+const CROWD_ZOOM=1.9, CAMERA={crowd:1.6, close:10.5, back:5}; // how near the camera comes to a shrinking crowd, and how fast it moves
 const FINISH_TIME=1.5, FINISH_SPEED=.2, FINISH_ZOOM=1.55; // the deciding blow: real seconds, how slow, how close
 const PACE={ffa:.3, bracket:.5, gauntlet:.5};            // share of class damage that lands: lower is a longer fight
 const EVEN={ // small damage corrections, measured over thousands of fights, so no class is the lucky one
@@ -286,7 +288,7 @@ let actors=new Map();          // name -> the figure standing in the plaza
 let pool=null, picked=[], battle=null, runDone=false, roundNo=0, stage='', stageLeft=0; // stage: where a bracket has got to
 let particles=[], floats=[], projectiles=[], slowT=0, lastT=performance.now(), shoutT=0;
 let howMany=0, order=[], through=[];   // howMany: names to pick in a free-for-all, 0 for everyone. order, through: the bracket's first line-up and its winners so far
-let finale=null, zoom=1, marks=[];     // the slow-motion close-up, and scorch marks left on the floor
+let finale=null, cam=wide(), marks=[]; // the slow-motion close-up, where the camera is, and scorch marks left on the floor
 window.PLAZA_DEBUG={ seed(n){ rngState=n>>>0; simT=0; }, get spritesReady(){ return !!ART.ground&&Object.values(CLASS_SPRITES).every(c=>c.ready); }, get classByName(){ return classByName; } };
 
 /* ==== Names and classes ==== */
@@ -349,7 +351,7 @@ function bringBack(name){ // knocked-out fighters walk back in from the edge
 }
 
 /* ==== Runs and rounds ==== */
-function newRun(){ pool=null; picked=[]; battle=null; runDone=false; roundNo=0; stage=''; stageLeft=0; autoT=0; slowT=0; finale=null; zoom=1; marks=[]; order=[]; through=[]; particles=[]; floats=[]; projectiles=[]; clearShout(); $('#results').replaceChildren(); $('#log').replaceChildren(); }
+function newRun(){ pool=null; picked=[]; battle=null; runDone=false; roundNo=0; stage=''; stageLeft=0; autoT=0; slowT=0; finale=null; cam=wide(); marks=[]; order=[]; through=[]; particles=[]; floats=[]; projectiles=[]; clearShout(); $('#results').replaceChildren(); $('#log').replaceChildren(); }
 function resetAll(msg, keepClasses){
   newRun(); if(!keepClasses) classByName={};
   dealClasses(); keep();
@@ -370,7 +372,7 @@ function primaryAction(){
 }
 function startBattle(){
   if(names.length<2||fightLive()) return;
-  autoT=0; clearShout(); finale=null; zoom=1; slowT=0; marks=[];
+  autoT=0; clearShout(); finale=null; cam=wide(); slowT=0; marks=[];
   if(runDone) resetAll();          // the last run is finished: fresh classes, clean slate
   if(!roundNo) $('#log').replaceChildren();
   if(pool===null){ pool=shuffle(names); if(mode==='gauntlet') battle={champion:pool.pop()}; if(mode==='bracket'){ order=[...pool].reverse(); } }
@@ -458,8 +460,8 @@ function dealDamage(src,tgt,dmg){
   tgt.hp=Math.max(0,tgt.hp-dmg); tgt.flash=.1; tgt.push=src.x<tgt.x?1:-1;
   if(tgt.attackT<=0&&tgt.hurtRest<=0){ tgt.hurtT=HURT_TIME; tgt.hurtRest=HURT_REST; }
   const nth=src.special&&SPECIALS[src.cls.id].hits.length>2?src.special.n:0;      // quick hits climb, so their numbers don't pile up
-  floats.push({x:tgt.x+(nth%2?-16:0),y:tgt.y-(58+(nth>1?(nth-1)*15-20:0))*bodySize,dir:src.x<tgt.x?1:-1,text:String(Math.round(dmg)),life:.9,big:dmg>src.cls.dmg[1]*PACE[mode]*.93});
-  for(let i=0;i<8;i++) particles.push({x:tgt.x+rand(-8,8),y:tgt.y-36,vx:rand(-110,110),vy:rand(-140,-30),life:rand(.3,.6),color:pick([src.color,'#fff6d0','#ffd23f']),size:rand(3,5),grav:260});
+  floats.push({x:tgt.x+(nth%2?-16:0),y:tgt.y-(58+(nth>1?(nth-1)*15-20:0))*bodySize,dir:src.x<tgt.x?1:-1,text:String(Math.round(dmg)),life:.9,big:dmg>src.cls.dmg[1]*PACE[mode]*EVEN[mode==='ffa'?'crowd':'duel'][src.cls.id]*.93});
+  for(let i=0;i<(battle.names.length>CROWDED?CROWD_SPARKS:8);i++) particles.push({x:tgt.x+rand(-8,8),y:tgt.y-36,vx:rand(-110,110),vy:rand(-140,-30),life:rand(.3,.6),color:pick([src.color,'#fff6d0','#ffd23f']),size:rand(3,5),grav:260});
   hits.push({x:tgt.x-tgt.push*9*bodySize,y:tgt.y-46*bodySize,s:bodySize,turn:rand(0,1.5),life:.16}); sound(src.cls.weapon,tgt.x);
   if(tgt.hp<=0) knockout(src,tgt);
 }
@@ -987,15 +989,15 @@ function drawLabels(){
   for(const f of floats){
     if(thick&&!f.big&&!f.call) continue;
     if(f.call){ const k=f.long-f.life; ctx.globalAlpha=Math.min(1,f.life*3); ctx.font=`400 ${Math.round(34*(k<.12?.6+k*3.4:1))}px "Jersey 15",sans-serif`; const x=Math.max(90,Math.min(W-90,f.x)), y=Math.max(70,f.y-k*12); outlined(f.text,x,y,f.color,6); ctx.globalAlpha=1; if(f.life>.25) placed.push({x,w:ctx.measureText(f.text).width+8,top:y-28,bottom:y+6}); continue; }
-    const age=.9-f.life, px=Math.round((f.big?40:29)*(age<.08?.7+age*4:1));
+    const age=.9-f.life, px=Math.round((thick?CROWD_NUMBER:f.big?40:29)*(age<.08?.7+age*4:1));
     ctx.globalAlpha=Math.min(1,f.life*2.4); ctx.font=`400 ${px}px "Jersey 15",sans-serif`;
     outlined(f.text,f.x+f.dir*(16+age*26),f.y-age*40,f.big?'#ffd23f':'#fff',5); ctx.globalAlpha=1;
   }
   if(star&&mode!=='ffa'&&(runDone||mode==='gauntlet')) crown(star.x,star.y-112-liftOf(star),1.5);
-  const list=seen().filter(a=>a.alive&&!(over&&a.cheer)).sort((a,b)=>b.y-a.y), packed=battle&&!over&&battle.names.length>CROWDED&&list.filter(a=>a.role==='fight').length>LAST_FEW;
+  const list=seen().filter(a=>a.alive&&!(over&&a.cheer)).sort((a,b)=>b.y-a.y), packed=battle&&!over&&battle.names.length>CROWDED&&list.filter(a=>a.role==='fight').length>NAMES_BACK;
   for(const a of list){
     const s=sizeOf(a), fighting=a.role==='fight'&&battle, px=Math.round((fighting&&duel?25:22)*Math.max(.78,Math.min(1,s+.06)));
-    if(packed&&fighting&&battle.phase==='fight'&&!a.special&&a.hp>25&&a.hurtT<=0){ const bw=30*s, y=a.y-112*s; ctx.fillStyle='#160c2e'; ctx.fillRect(a.x-bw/2-1.5,y-1.5,bw+3,6); ctx.fillStyle=hpColor(a); ctx.fillRect(a.x-bw/2,y,bw*a.hp/a.max,3); continue; }
+    if(packed&&fighting&&battle.phase==='fight'&&!a.special&&a.hp>25&&a.hurtT<=0){ if(a.hp>BAR_FROM) continue; const bw=30*s, y=a.y-112*s; ctx.fillStyle='#160c2e'; ctx.fillRect(a.x-bw/2-1.5,y-1.5,bw+3,6); ctx.fillStyle=hpColor(a); ctx.fillRect(a.x-bw/2,y,bw*a.hp/a.max,3); continue; }
     ctx.font=`400 ${px}px "Jersey 15","Trebuchet MS",sans-serif`;
     const place=runDone&&mode==='ffa'&&!star?`${picked.indexOf(a.name)+1}. `:'', name=place+(a.name.length>14?a.name.slice(0,13)+'…':a.name), bar=fighting&&!over&&!duel, w=Math.max(ctx.measureText(name).width+6,bar?46*s:0), h=px+(bar?9:1);
     let bottom=a.y-112*s-4-(a.special?liftOf(a):0); // step up until the label is clear of the ones already set
@@ -1006,12 +1008,21 @@ function drawLabels(){
     if(battle?.champion===a.name&&mode==='gauntlet') crown(a.x,bottom-h-3,1);
   }
 }
-function draw(){
+function wide(){ return {x:W/2,y:H/2,z:1}; }
+function cameraGoal(){ // [where to look, how fast to get there]
+  if(finale) return slowT>.25?[{x:finale.x,y:finale.y,z:battle.names.length>CROWDED?CROWD_ZOOM:FINISH_ZOOM},CAMERA.close]:[wide(),CAMERA.back]; // lean in on the last blow, then ease back out
+  if(calm||battle?.phase!=='fight'||battle.names.length<=CROWDED) return [wide(),CAMERA.back];
+  const up=fightersNow().filter(f=>f.alive), xs=up.map(f=>f.x), ys=up.map(f=>f.y), l=Math.min(...xs), r=Math.max(...xs), t=Math.min(...ys)-80, b=Math.max(...ys)+15; // everyone still standing, heads and names included
+  return [{x:(l+r)/2,y:(t+b)/2,z:Math.max(1,Math.min(CROWD_ZOOM,W/(r-l+170),H/(b-t+110)))},CAMERA.crowd*speed];
+}
+function moveCamera(dt){
+  const [to,rate]=cameraGoal(), k=1-Math.exp(-rate*dt); for(const q of ['x','y','z']) cam[q]+=(to[q]-cam[q])*k;
+  if(to.z===1&&cam.z<1.004){ cam=wide(); if(slowT<=.25) finale=null; }
+}
+function draw(dt=0){
   const k=canvas.width/W; ctx.setTransform(k,0,0,k,0,0); ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality='high';
-  if(finale){ // lean in on the last blow, then ease back out
-    const want=slowT>.25?FINISH_ZOOM:1; zoom+=(want-zoom)*(want>1?.16:.13); if(slowT<=.25&&zoom<1.004){ zoom=1; finale=null; }
-    if(finale){ const hw=W/2/zoom, hh=H/2/zoom, x=Math.max(hw,Math.min(W-hw,finale.x)), y=Math.max(hh,Math.min(H-hh,finale.y)); ctx.translate(W/2,H/2); ctx.scale(zoom,zoom); ctx.translate(-x,-y); }
-  }
+  moveCamera(dt);
+  if(cam.z>1){ const hw=W/2/cam.z, hh=H/2/cam.z, x=Math.max(hw,Math.min(W-hw,cam.x)), y=Math.max(hh,Math.min(H-hh,cam.y)); ctx.translate(W/2,H/2); ctx.scale(cam.z,cam.z); ctx.translate(-x,-y); }
   drawScene(); drawLabels(); renderHud();
 }
 const MOST_PIXELS=2560;            // widest picture worth drawing; above this the art has nothing more to give
@@ -1031,7 +1042,7 @@ function loop(now){
   if(slowT>0&&(slowT-=real*speed)<=.25&&finale?.reveal){ finale.reveal(); finale.reveal=null; }
   for(simDebt+=real*speed*(slowT>0?(finale?FINISH_SPEED:.3):1); simDebt>=STEP; simDebt-=STEP) update(STEP);
   if(autoT>0&&(autoT-=real*speed)<=0) primaryAction();
-  draw(); playMusic(); requestAnimationFrame(loop);
+  draw(real); playMusic(); requestAnimationFrame(loop);
 }
 
 /* ==== Controls ==== */
