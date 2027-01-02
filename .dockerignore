@@ -3,3 +3,6 @@
 # Dockerfile, nginx.conf, or docker-compose.yml here.
 .git
 idle/tests
+plaza-picker
+data
+tests

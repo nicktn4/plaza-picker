@@ -32,6 +32,27 @@ jobs:
         id: sha
         run: echo "short=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
 
+      - name: Build it once to try it
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: try:latest
+
+      - name: Start it and check that it works
+        run: |
+          mkdir data && sudo chown 1000:1000 data
+          docker run -d --name try -p 8080:80 -e JELLYFIN_URL=http://127.0.0.1:9 -v "$PWD/data:/data" try:latest
+          docker run -d --name bare -p 8081:80 try:latest
+          sleep 4; docker logs try; docker logs bare
+          curl -fsS http://127.0.0.1:8080/api/health
+          curl -fsS http://127.0.0.1:8080/ | grep -q 'Log in with Jellyfin'
+          curl -fsS http://127.0.0.1:8080/api/me | grep -q '"login":true'
+          curl -fsS http://127.0.0.1:8081/api/me | grep -q '"login":false'
+          curl -fsS -o /dev/null http://127.0.0.1:8080/sprites/knight/idle.webp
+          test -s data/game.db
+          docker rm -f try bare; sudo rm -rf data
+
       - name: Build and push
         uses: docker/build-push-action@v6
         with:

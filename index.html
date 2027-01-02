@@ -19,6 +19,10 @@ h1{margin:0; font:400 clamp(50px,9vw,104px)/.95 var(--pixel); color:#ffe48a; tex
 .mode:hover,.mode:focus-visible{transform:translateY(-5px); border-color:var(--lamp); outline:none} .mode canvas{display:block; width:100%; aspect-ratio:16/8; background:#342461}
 .mode div{display:grid; gap:6px; padding:14px 18px 18px; flex:1; align-content:start} .mode h2{margin:0; font:400 38px/1 var(--pixel)} .mode p{color:var(--dim)} .mode small{color:#62e39d; font-weight:800; font-size:14px}
 .mode b{justify-self:start; margin-top:8px; padding:8px 22px; border-radius:6px; background:var(--lamp); color:#2a1a00; font:400 24px/1.1 var(--pixel)}
+#login{justify-self:center; width:min(440px,100%); display:grid; gap:14px; padding:22px; border:3px solid #7561b8; border-radius:12px; background:#1d1440f2; text-align:left; box-shadow:0 14px 40px #000a} #login h2{margin:0; font:400 34px/1 var(--pixel)} #login p{color:var(--dim)} [hidden]{display:none!important}
+button{font:inherit; font-weight:800; font-size:17px; line-height:1.2; cursor:pointer; min-height:44px; padding:9px 16px; border-radius:6px; border:2px solid #7561b8; background:#2f2163; color:var(--ink)} button:hover:not(:disabled){border-color:var(--lamp)} button:disabled{opacity:.55; cursor:default} button.go{background:var(--lamp); border-color:#fff3b0; color:#2a1a00} button.link{background:none; border:0; color:var(--dim); text-decoration:underline; text-underline-offset:3px} :focus-visible{outline:3px solid var(--lamp); outline-offset:2px}
+#login form,#quickBox{display:grid; gap:10px} #login label{display:grid; gap:4px; font-weight:800} #login input{font:inherit; font-size:17px; color:var(--ink); min-height:46px; padding:8px 12px; border:2px solid #7561b8; border-radius:6px; background:#150e30} .or{display:flex; align-items:center; gap:12px; color:var(--dim)} .or::before,.or::after{content:""; flex:1; height:2px; background:#4d3c86}
+#code{font:400 62px/1 var(--pixel); letter-spacing:10px; text-align:center; color:#ffe48a; padding:12px 0 12px 10px; border:2px dashed #7561b8; border-radius:8px; user-select:all} #login #problem{color:#ff9db0; font-weight:800} #problem:empty{display:none} #who{justify-self:center; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:4px 10px; padding:4px 16px; border-radius:30px; background:#1d1440dd; font-size:16px} #who button{min-height:36px; padding:4px 6px}
 @media(max-width:560px){body{padding:14px} main{gap:14px} .mode canvas{aspect-ratio:16/7}}
 @media(prefers-reduced-motion:reduce){.mode{transition:none}}
 </style>
@@ -27,8 +31,21 @@ h1{margin:0; font:400 clamp(50px,9vw,104px)/.95 var(--pixel); color:#ffe48a; tex
 <canvas id="sky" width="1920" height="1080" aria-hidden="true"></canvas>
 <main>
   <h1>Idle Party RPG</h1>
-  <p>Choose how you want to play.</p>
-  <nav class="modes" aria-label="Game modes">
+  <section id="login" aria-labelledby="loginTitle" hidden>
+    <h2 id="loginTitle">Log in with Jellyfin</h2>
+    <p>Keeps your party safe and lets you play it on any device.</p>
+    <div id="quickBox" hidden><button id="quickGo" class="go" type="button">Use Quick Connect</button>
+      <div id="quickCode" hidden><p>In Jellyfin, open your profile, choose <b>Quick Connect</b> and type:</p><div id="code" aria-live="polite"></div><p>This page continues by itself.</p></div>
+      <div class="or">or</div></div>
+    <form id="form"><label>Jellyfin username<input id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+      <label>Password<input id="password" name="password" type="password" autocomplete="current-password"></label>
+      <button class="go" id="send">Log in</button></form>
+    <p id="problem" role="alert"></p>
+    <button id="guest" class="link" type="button">Play as a guest (saved only in this browser)</button>
+  </section>
+  <p id="choose" hidden>Choose how you want to play.</p>
+  <div id="who" hidden><span></span><button class="link" type="button"></button></div>
+  <nav hidden class="modes" aria-label="Game modes">
     <a class="mode" href="idle.html"><canvas id="idleArt" width="960" height="480" aria-hidden="true"></canvas><div><h2>Idle RPG</h2><p>Your party fights by itself, even while you are away. Collect gear, catch falling stars and build a team worth bragging about.</p><small id="progress" hidden></small><b id="idleGo">Play</b></div></a>
     <a class="mode" href="picker.html"><canvas id="plazaArt" width="960" height="480" aria-hidden="true"></canvas><div><h2>Plaza Picker</h2><p>Can't decide who goes first? Add some names, and tiny fighters battle it out until one is picked.</p><b>Play</b></div></a>
   </nav>

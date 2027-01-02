@@ -7,13 +7,14 @@ import { TRAITS, AWAKENED } from './awaken.js';
 import { Reveal } from './reveal.js';
 import { warm } from './shine.js';
 import * as sound from './sound.js';
+import * as cloud from './cloud.js';
 import { POWERS, TIERS } from './powers.js';
 import { Stage, face, loaded, art } from './stage.js';
 import { panorama, bend } from './scenes.js';
 
 const UPGRADES = R.UPGRADES;
 
-const $ = s => document.querySelector(s), SAVE = 'idle-party-rpg-road';
+const $ = s => document.querySelector(s);
 const AFTER = 2, BEFORE = 2;          // seconds after and before a fight; together they make R.WALK
 const SHOW_AWAY = 120, MISSED = 10;   // a pause longer than MISSED counts as time away; longer than SHOW_AWAY gets a report
 const STAY = 45, AFTER_PICK = 7;        // seconds the party waits at a place, and looks at what it got
@@ -61,9 +62,9 @@ const clock = s => s >= 3600 ? `${Math.floor(s / 3600)} h ${Math.round(s % 3600 
 const bar = (share, kind = '') => el('i', { class: `bar ${kind} ${kind === 'hp' && share < .3 ? 'low' : ''}` }, el('u', { style: `width:${Math.max(0, Math.min(1, share)) * 100}%` }));
 
 /* ---- Save ---- */
-let s = load(), wiped = false;
-function load() { try { const k = JSON.parse(localStorage.getItem(SAVE)); const old = R.migrate(k); if (old) return old; } catch (e) { console.warn('the save could not be read', e); } return R.newState(crypto.getRandomValues(new Uint32Array(1))[0], Date.now()); }
-function save() { if (wiped || !owner) return; s.seen = Date.now(); localStorage.setItem(SAVE, JSON.stringify(s)); }
+let s = R.migrate(await cloud.open().catch(() => null)) || R.newState(crypto.getRandomValues(new Uint32Array(1))[0], Date.now()), wiped = false;
+function save() { if (wiped || !owner) return; s.seen = Date.now(); cloud.keep(s); }
+function leave() { if (wiped || !owner) return; save(); cloud.push(s, true); } // the page is closing or going to the background
 
 /* ---- Running the fights ---- */
 const stage = new Stage($('#stage'));
@@ -95,7 +96,7 @@ function run(dt) {
   } else if ((wait -= dt) <= 0) { if (phase === 'after') nextFight(); else phase = 'fight'; }
 }
 function loop(now) {
-  requestAnimationFrame(loop); // first, so an error in one frame can never stop the game
+  if (wiped) return; requestAnimationFrame(loop); // first, so an error in one frame can never stop the game
   const real = Math.max(0, (now - last) / 1000); last = now; // the first frame can carry a time from just before `last`
   if (real > MISSED) timeAway(real); else { const now2 = Math.min(.1, real), dt = now2 * speed * (stage.sky && stage.sky.t < 1.5 ? .3 / speed : 1); run(dt); stage.draw(dt, now2); walkers(dt); if (show) show.draw(now2); } // the fight slows down to watch a star
   if ((saved += real) > 5) { saved = 0; save(); }
@@ -288,13 +289,20 @@ $('#previews').append(...TIERS.map((t, i) => el('button', { style: `color:${t.co
 const soundLabel = () => { $('#sound').textContent = sound.isOn() ? 'Sound on' : 'Sound off'; $('#sound').setAttribute('aria-pressed', sound.isOn()); }; $('#sound').onclick = () => { sound.setOn(!sound.isOn()); soundLabel(); }; soundLabel(); $('#place').onclick = () => act(() => { const kinds = ['event', 'event', 'shop', 'chest']; R.testVisit(s, kinds[Math.floor(Math.random() * 4)]); enter(s.visits.at(-1).id); });
 $('#power').onclick = () => act(() => R.givePower(s)); $('#mythic').onclick = () => act(() => R.givePower(s, undefined, 0, 4));
 $('#tools').hidden = !new URLSearchParams(location.search).has('test'); // idle.html?test shows the test tools
-$('#wipe').onclick = () => popup(el('h2', {}, 'Start over?'), el('p', {}, 'This deletes all your progress in the Idle RPG. It cannot be undone.'), el('div', { class: 'row' }, el('button', { on: () => $('#dialog').close() }, 'Keep playing'), el('button', { class: 'danger', on: () => { wiped = true; localStorage.removeItem(SAVE); location.reload(); } }, 'Delete and start over')));
+$('#wipe').onclick = () => popup(el('h2', {}, 'Start over?'), el('p', {}, 'This deletes all your progress in the Idle RPG. It cannot be undone.'), el('div', { class: 'row' }, el('button', { on: () => $('#dialog').close() }, 'Keep playing'), el('button', { class: 'danger', on: async () => { wiped = true; try { await cloud.reset(); location.reload(); } catch (e) { wiped = false; requestAnimationFrame(loop); popup(el('h2', {}, 'That did not work'), el('p', {}, e.message), el('button', { on: () => $('#dialog').close() }, 'Keep playing')); } } }, 'Delete and start over')));
 
 /* ---- Start ---- one tab at a time, or two tabs would overwrite each other's save */
 function start() {
   owner = true; speeds(); stage.fit(); new ResizeObserver(() => { stage.fit(); stage.draw(0); }).observe($('#stage'));
-  addEventListener('pagehide', save); const gone = (Date.now() - s.seen) / 1000;
+  addEventListener('pagehide', leave); document.addEventListener('visibilitychange', () => { if (document.hidden) leave(); }); const gone = (Date.now() - s.seen) / 1000;
   if (gone > MISSED) timeAway(gone); else refresh(); loaded.then(() => { roadKey = ''; refresh(); }); last = performance.now(); requestAnimationFrame(loop);
 }
-if (navigator.locks) navigator.locks.request(SAVE, { ifAvailable: true }, lock => { if (!lock) { popup(el('h2', {}, 'Already open'), el('p', {}, 'The game is running in another tab. Close that one, then reload this page.')); return; } start(); return new Promise(() => {}); }); else start();
+const WHERE = { saved: 'saved', waiting: 'not saved yet, trying again', out: 'logged out: log in again to keep your progress' };
+function showWho(state = 'saved') { const u = cloud.player(); $('#who').textContent = u ? `${u.name}: ${WHERE[state]}` : 'Guest: saved in this browser'; $('#who').classList.toggle('bad', state !== 'saved'); }
+cloud.listen(showWho, () => { // someone opened the same account on another device or tab
+  wiped = true; popup(el('h2', {}, 'Playing somewhere else'), el('p', {}, 'Your party is now open on another device or tab, so this one has stopped. Nothing is lost.'), el('div', { class: 'row' }, el('button', { class: 'go', on: () => location.reload() }, 'Play here instead'), el('button', { on: () => { location.href = 'index.html'; } }, 'Back to the menu')));
+  $('#dialog').oncancel = e => e.preventDefault();
+});
+showWho();
+if (navigator.locks) navigator.locks.request(cloud.lockName(), { ifAvailable: true }, lock => { if (!lock) { popup(el('h2', {}, 'Already open'), el('p', {}, 'The game is running in another tab. Close that one, then reload this page.')); return; } start(); return new Promise(() => {}); }); else start();
 window.GAME = { get s() { return s; }, get job() { return job; }, R, run, stage, refresh, act, timeAway, enter, goOn, walkers, get at() { return at; }, set speed(n) { speed = n; } }; // for tests

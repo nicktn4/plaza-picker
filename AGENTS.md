@@ -1,8 +1,12 @@
 # Plaza Picker
 
-Static browser games served by nginx: a title screen and two modes. No backend, package manager or build step.
+Browser games with a small Node server: a title screen with login, and two modes. No packages and no build step.
 
-- `index.html`, `title.js`: the title screen. It reads the Idle RPG save to show progress, and never writes it.
+- `server.mjs`: sends the files, checks logins with Jellyfin (password or Quick Connect), keeps sessions and saves in SQLite in `DATA_DIR`. Passwords and Jellyfin tokens are never stored or logged: keep it that way. Only one device may save at a time (`lease`). The last 20 older saves of each player are in the `backups` table.
+- `account.js`, `idle/cloud.js`: the browser side. Guests save in `localStorage`, accounts on the server with a copy in the browser.
+- In Docker, login stays off until `/data` is a folder on the host, because progress would be lost with every update.
+
+- `index.html`, `title.js`: the title screen. It shows the login page first, then the modes.
 - `idle.html`, `idle/`: the Idle RPG. Rules: `fight.js`, `rules.js`. Content: `data.js`, `powers.js`, `upgrades.js`, `upgrades2.js`, `looks.js`, `awaken.js`. Screen: `main.js`, `stage.js`, `shine.js`, `reveal.js`, `sound.js`, `scenes.js`. Art addresses count from the page, not from `idle/`. `idle.html?test` shows the test tools.
 - Friends have saves in their browsers under `idle-party-rpg-road`. Never rename that key. When the shape of a save changes, raise `v` and extend `migrate` in `rules.js`.
 - `picker.html`: all of Plaza Picker: roster, game rules, commentary and drawing. One 2D canvas at the screen's own resolution draws the plaza, fighters, effects and labels in 960x540 world units.
@@ -11,8 +15,8 @@ Static browser games served by nginx: a title screen and two modes. No backend, 
 - `fonts/`: bundled fonts with their licences.
 
 ## Commands
-- Run without Docker: `python -m http.server 5693 --bind 127.0.0.1` (in the background), then open http://127.0.0.1:5693
-- Tests: `node --test tests/site.test.mjs`; and from `idle/`: `node --test tests/rules.test.mjs`, `node tests/balance.mjs 24 7`, `node tests/strength.mjs`
+- Run without Docker: `HOST=127.0.0.1 PORT=5693 DATA_DIR=../data JELLYFIN_URL=<address> node server.mjs` (in the background). Without `JELLYFIN_URL` everyone is a guest. For tests use `tests/jellyfin-fake.mjs`, never real accounts.
+- Tests: `node --test tests/site.test.mjs tests/server.test.mjs`; and from `idle/`: `node --test tests/rules.test.mjs`, `node tests/balance.mjs 24 7`, `node tests/strength.mjs`
 - Build and run a local image: `docker build -t plaza-picker:dev .` then `docker run -d --name plaza-picker-dev -p 5691:80 plaza-picker:dev`
 - Logs: `docker logs --tail=100 plaza-picker-dev`
 - Syntax check: copy the `<script>` from `picker.html` to a temporary `.js` file and run `node --check` on it

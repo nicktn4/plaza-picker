@@ -1,0 +1,4 @@
+# Players' progress never belongs in git
+plaza-picker/
+data/
+*.db

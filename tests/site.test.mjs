@@ -83,13 +83,15 @@ function copiedFiles(root) {
   };
   const found = new Set();
   for (const line of read(join(root, 'Dockerfile')).split(/\r?\n/)) {
-    const m = line.match(/^COPY\s+(.+?)\s+\/usr\/share\/nginx\/html\/?/);
+    const m = line.match(/^COPY\s+(.+?)\s+(\S+)$/);
     if (!m) continue;
+    const dest = m[2].replace(/^\.\//, '').replace(/\/$/, '');
     for (const src of m[1].trim().split(/\s+/)) {
       const p = join(root, src);
       if (!existsSync(p)) continue;
-      if (src.endsWith('/') || !/\.[a-z0-9]+$/i.test(src)) walk(p, src.replace(/\/$/, ''));
-      else if (!ignored(src)) found.add(src);
+      const isDir = src.endsWith('/') || !/\.[a-z0-9]+$/i.test(src);
+      if (isDir) walk(p, dest || src.replace(/\/$/, ''));
+      else if (!ignored(src)) found.add(dest ? `${dest}/${src}` : src);
     }
   }
   return { files: found, dockerignore };
@@ -104,6 +106,9 @@ test('everything needed is in the Docker image', () => {
   const { files, dockerignore } = copiedFiles(APP);
   const missing = [...collect(APP)].filter(p => !files.has(p));
   assert.deepEqual(missing, []);
+  assert.ok(files.has('server.mjs'), 'server.mjs is not in the Docker image');
+  assert.ok(files.has('account.js'), 'account.js is not in the Docker image');
+  assert.ok(files.has('idle/cloud.js'), 'idle/cloud.js is not in the Docker image');
   assert.ok(dockerignore.includes('idle/tests'), '.dockerignore does not exclude idle/tests');
   assert.ok(![...files].some(p => p.startsWith('idle/tests/')), 'idle/tests is in the Docker image');
 });
@@ -125,9 +130,17 @@ test('test tools are off unless asked for', () => {
 
 test('no private information', () => {
   const files = [...PAGES, 'title.js', ...readdirSync(join(APP, 'idle')).filter(f => /\.(js|css)$/.test(f)).map(f => `idle/${f}`), 'README.md'];
-  const bad = /(?:mediarr\.|\b(?:192\.168|10|100)\.(?:\d+\.){2}\d+|\b[A-Za-z]:[\\/]Users[\\/])/i;
+  const bad = /(?:mediarr\.|\b(?:192\.168|10|100)\.(?:\d+\.){2}\d+|\b[A-Za-z]:[\\/]Users[\\/]|nickhs\.)/i;
   for (const f of files) {
     const m = read(join(APP, f)).match(bad);
     assert.equal(m, null, `${f} contains private information: ${m?.[0]}`);
+  }
+});
+
+test('no nickhs. in docker-compose.yml or the workflow', () => {
+  const workflows = readdirSync(join(APP, '.github', 'workflows')).filter(f => /\.(yml|yaml)$/.test(f));
+  assert.ok(workflows.length, 'no workflow file found');
+  for (const f of ['docker-compose.yml', ...workflows.map(w => `.github/workflows/${w}`)]) {
+    assert.equal(/nickhs\./i.test(read(join(APP, f))), false, `${f} contains nickhs.`);
   }
 });

@@ -1,7 +1,6 @@
 # Plaza Picker — pull the published image from GHCR (no local build needed).
 # CI rebuilds and re-publishes :latest on every push to main.
-# The picture is WebGL2 in the browser (living plaza). nginx only serves files,
-# so this container does not need a GPU or device passthrough. A GPU reservation
+# The picture is drawn in the browser, so this container does not need a GPU or device passthrough. A GPU reservation
 # would refuse to start on hosts that do not have the NVIDIA runtime.
 # On the mediarr host this joins the existing named networks (mediarrnetwork /
 # revproxy). If your stack doesn't define those, delete the `networks:` block
@@ -17,6 +16,12 @@ services:
     restart: unless-stopped
     ports:
       - "5691:80" # Wizarr uses 5690; pick any free host port here
+    environment:
+      # Where this container finds Jellyfin. Remove the line to have guest play only.
+      - JELLYFIN_URL=http://jellyfin:8096
+    volumes:
+      # Everyone's progress. Create it first, owned by user 1000: mkdir -p plaza-picker/data
+      - ./plaza-picker/data:/data
     networks:
       - mediarrnetwork
       - revproxy

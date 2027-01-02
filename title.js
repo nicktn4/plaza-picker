@@ -1,6 +1,7 @@
-/* The title screen: pictures for the two modes, and how far you got in the Idle RPG. */
+/* The title screen: the login page, pictures for the two modes, and how far you got in the Idle RPG. */
 import { SHEETS } from './idle/sheets.js';
 import { scene } from './idle/scenes.js';
+import { call, me, guestSave, NOBODY } from './account.js';
 
 const $ = id => document.getElementById(id), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const image = src => { const i = new Image(); i.src = src; return i; };
@@ -23,7 +24,31 @@ function draw(now) {
 const ready = Promise.allSettled([...Object.values(art), ...party.map(d => d.img), ...crowd.map(f => f.d.img)].map(i => i.decode()));
 ready.then(() => { $('sky').getContext('2d').drawImage(scene('garden', art), 0, 0, 1920, 1080); requestAnimationFrame(draw); });
 
-try { // the save of the Idle RPG, only read here
-  const s = JSON.parse(localStorage.getItem('idle-party-rpg-road'));
-  if (s?.best > 0) { $('progress').textContent = `Your party: level ${s.level}, best stage ${s.best}`; $('progress').hidden = false; $('idleGo').textContent = 'Continue'; }
-} catch (e) { /* a new player */ }
+/* ---- Login ---- shown first, unless someone is logged in, chose to be a guest, or this site has no accounts */
+const AS_GUEST = 'idle-party-rpg-guest', remember = on => { try { if (on) localStorage.setItem(AS_GUEST, '1'); else localStorage.removeItem(AS_GUEST); } catch (e) { /* asks again next time */ } };
+const isGuest = () => { try { return localStorage.getItem(AS_GUEST) === '1'; } catch (e) { return false; } };
+let state = NOBODY, round = 0; // `round` stops an old wait for a code
+function problem(text = '') { $('problem').textContent = text; }
+function view(login) {
+  $('login').hidden = !login; document.querySelector('.modes').hidden = $('choose').hidden = login; $('who').hidden = login || !state.login; problem(); round++; $('quickCode').hidden = true; $('quickGo').hidden = false; $('quickBox').hidden = !state.quick; if (login) return;
+  const p = state.user ? state.progress : guestSave(); $('progress').hidden = !(p?.best > 0); $('idleGo').textContent = p?.best > 0 ? 'Continue' : 'Play'; if (p) $('progress').textContent = `Your party: level ${p.level}, best stage ${p.best}`;
+  $('who').firstElementChild.textContent = state.user ? `Logged in as ${state.user.name}` : 'Playing as a guest'; $('who').lastElementChild.textContent = state.user ? 'Log out' : 'Log in';
+}
+async function refresh(first = false) { try { state = await me(); } catch (e) { state = { ...NOBODY, login: true }; view(!isGuest()); return problem(e.message); } view(state.login && !state.user && !(first && isGuest())); }
+async function inside() { remember(false); $('password').value = ''; await refresh(); (document.querySelector('.mode')).focus(); }
+$('form').onsubmit = async e => {
+  e.preventDefault(); problem(); round++; $('send').disabled = true; $('send').textContent = 'Asking Jellyfin...';
+  try { await call('login', { method: 'POST', body: { username: $('username').value, password: $('password').value } }); await inside(); } catch (x) { problem(x.message); if (x.status === 401) { $('password').value = ''; $('password').focus(); } }
+  $('send').disabled = false; $('send').textContent = 'Log in';
+};
+$('quickGo').onclick = async () => {
+  const mine = ++round; problem(); $('quickGo').disabled = true;
+  try {
+    const { id, code } = await call('quick', { method: 'POST' }); if (mine !== round) return; $('code').textContent = code; $('quickCode').hidden = false; $('quickGo').hidden = true; let misses = 0;
+    while (mine === round) { await new Promise(r => setTimeout(r, 2500)); if (mine !== round) return; try { const r = await call('quick/check', { method: 'POST', body: { id } }); misses = 0; if (r.user) { if (mine === round) await inside(); else await refresh(); return; } } catch (x) { if (x.status === 410 || ++misses > 4) throw x; } }
+  } catch (x) { if (mine === round) { $('quickCode').hidden = true; $('quickGo').hidden = false; problem(x.message); } } finally { $('quickGo').disabled = false; }
+};
+$('guest').onclick = () => { remember(true); view(false); };
+$('who').lastElementChild.onclick = async () => { if (state.user) { try { await call('logout', { method: 'POST' }); } catch (e) { return; } await refresh(); } else view(true); };
+addEventListener('pageshow', e => { if (e.persisted) refresh(true); }); // coming back with the browser's Back button
+refresh(true);

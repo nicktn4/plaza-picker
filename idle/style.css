@@ -114,3 +114,4 @@ dialog.summon,dialog.summon:focus-visible{outline:none} dialog.summon{transition
 @media(max-width:560px){.tabs{flex-wrap:wrap} .tabs button{flex:1 0 30%; border-radius:6px} .shelfrow{grid-template-columns:1fr; gap:3px} .fuses{grid-template-columns:1fr 1fr}}
 
 .menu{padding:5px 12px; border:2px solid var(--edge); border-radius:4px; color:var(--ink); font-weight:700; text-decoration:none} .menu:hover{border-color:var(--lamp); color:var(--lamp)} .tools[hidden]{display:none}
+.who-am-i{color:var(--dim); font-size:13px} .who-am-i.bad{color:#ffb347; font-weight:800}
