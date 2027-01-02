@@ -2,3 +2,4 @@
 # is excluded — .dockerignore denies listed files, so do NOT list index.html,
 # Dockerfile, nginx.conf, or docker-compose.yml here.
 .git
+idle/tests

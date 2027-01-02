@@ -1,17 +1,21 @@
 # Plaza Picker
 
-Static browser game served by nginx. No backend, package manager, build step or test suite.
+Static browser games served by nginx: a title screen and two modes. No backend, package manager or build step.
 
-- `index.html`: everything that runs: roster, game rules, commentary and drawing. One 2D canvas at the screen's own resolution draws the plaza, fighters, effects and labels in 960x540 world units.
-- `sprites/<class>/<action>.webp`: all eight fighters, painted and animated by Grok, 216 px a body. Written by `../art/pack_fighters.py`, which also rewrites the `SHEETS` table between the `fighters:start` and `fighters:end` marks in `index.html`. Don't hand-edit either.
+- `index.html`, `title.js`: the title screen. It reads the Idle RPG save to show progress, and never writes it.
+- `idle.html`, `idle/`: the Idle RPG. Rules: `fight.js`, `rules.js`. Content: `data.js`, `powers.js`, `upgrades.js`, `upgrades2.js`, `looks.js`, `awaken.js`. Screen: `main.js`, `stage.js`, `shine.js`, `reveal.js`, `sound.js`, `scenes.js`. Art addresses count from the page, not from `idle/`. `idle.html?test` shows the test tools.
+- Friends have saves in their browsers under `idle-party-rpg-road`. Never rename that key. When the shape of a save changes, raise `v` and extend `migrate` in `rules.js`.
+- `picker.html`: all of Plaza Picker: roster, game rules, commentary and drawing. One 2D canvas at the screen's own resolution draws the plaza, fighters, effects and labels in 960x540 world units.
+- `sprites/<class>/<action>.webp`: all eight fighters, painted and animated by Grok, 216 px a body. Written by `../art/pack_fighters.py`, which also rewrites the `SHEETS` table between the `fighters:start` and `fighters:end` marks in `picker.html`. Don't hand-edit either.
 - `plaza/`: the plaza at 1920x1080 (`ground.webp`) and the trees, lamps, banner poles and cloth that stand in front of fighters or move. Written by `../art/plaza-pilot/bake_plaza.py`. If you move something in `PROPS`, move its shadow in that script too.
 - `fonts/`: bundled fonts with their licences.
 
 ## Commands
-- Run without Docker: `npx --yes http-server -p 5691 -c-1` (in the background; Python is not installed on this PC), then open http://localhost:5691
+- Run without Docker: `python -m http.server 5693 --bind 127.0.0.1` (in the background), then open http://127.0.0.1:5693
+- Tests: `node --test tests/site.test.mjs`; and from `idle/`: `node --test tests/rules.test.mjs`, `node tests/balance.mjs 24 7`, `node tests/strength.mjs`
 - Build and run a local image: `docker build -t plaza-picker:dev .` then `docker run -d --name plaza-picker-dev -p 5691:80 plaza-picker:dev`
 - Logs: `docker logs --tail=100 plaza-picker-dev`
-- Syntax check: copy the `<script>` from `index.html` to a temporary `.js` file and run `node --check` on it
+- Syntax check: copy the `<script>` from `picker.html` to a temporary `.js` file and run `node --check` on it
 - `docker compose up -d --build` is for the server: it needs the external networks `mediarrnetwork` and `revproxy`.
 
 ## Workflow
@@ -20,8 +24,8 @@ Static browser game served by nginx. No backend, package manager, build step or 
 - Never leave dev servers running in the foreground.
 - A push to `main` publishes `:latest` to GHCR. Never push without asking.
 
-## Game
-- Keep rules in `index.html` separate from rendering and input.
+## Plaza Picker
+- Keep rules separate from rendering and input.
 - For new or reworked simulation code, use a fixed timestep and seeded randomness. The battle simulation already does both (`STEP`, `simRandom`); `Math.random()` is for looks only.
 - An attack takes `ATTACK_TIME`; the blow lands (`land()`) at `HIT_AT`, on the sheet's `hit` frame. The hurt pose must never interrupt an attack.
 - Each fighter gets one special move a fight (`SPECIALS`, `startSpecial()`, `runSpecial()`); `drawSpecial()` only draws it. A class with a `special` sheet plays that; one without falls back to its swing.

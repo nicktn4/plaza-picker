@@ -1,9 +1,10 @@
 # Plaza Picker — static build served by nginx (Alpine)
-# The app is a single self-contained index.html (no backend, no build step).
+# Plain files only (no backend, no build step): a title screen and two game modes.
 FROM nginx:alpine
 
 COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY index.html /usr/share/nginx/html/index.html
+COPY index.html title.js picker.html idle.html /usr/share/nginx/html/
+COPY idle/ /usr/share/nginx/html/idle/
 COPY sprites/ /usr/share/nginx/html/sprites/
 COPY fonts/ /usr/share/nginx/html/fonts/
 COPY plaza/ /usr/share/nginx/html/plaza/

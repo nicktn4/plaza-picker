@@ -1,19 +1,18 @@
-# Plaza Picker
+# Idle Party RPG
 
-A random name-draw game: add names, pick a draw mode, and the plaza decides.
-The winner of each battle is the pick; repeat until one name remains.
+Two games on one title screen. Pick one to play.
 
-Modes:
-- **Free-for-all**: everyone fights, the last one standing is picked, the rest go again
-- **Bracket**: one-on-one knockout in rounds until one champion is left
-- **Gauntlet**: one champion faces everyone in turn; beat the champion to take over
+## The two modes
 
-Everyone stands in the plaza before a run and watches from the rim while they wait.
-Classes (wizard, knight, rogue, archer, lancer, mystic, monk, berserker) are dealt at
-random once per run. Damage is tuned so no class is a clear favourite, and every name
-has the same chance. State is in-memory only, so refreshing resets the draw.
+- **Idle RPG** (`idle.html`): your party fights by itself, even while you are away.
+  Collect gear, catch falling stars, and build a team worth bragging about.
+- **Plaza Picker** (`picker.html`): can't decide who goes first? Add some names, pick a
+  draw mode, and tiny fighters battle it out until one is picked. The three draw modes
+  are free-for-all, bracket, and gauntlet.
 
-Space starts the next round. Paste a list into the name box to add everyone at once.
+Plaza Picker remembers the names you enter in your browser, so they are still there
+next time you open it. Idle RPG progress is saved only in each player's own browser
+for that exact address — open it from a different address and it starts fresh.
 
 ## Run with Docker
 
@@ -24,9 +23,8 @@ docker compose up -d --build
 # open http://<host>:5691
 ```
 
-No volume is needed. If `mediarrnetwork` / `revproxy` don't exist on your
-host, remove the `networks:` sections from `docker-compose.yml` (or set
-`external: false`).
+No volume is needed. If the host does not have the named networks in
+`docker-compose.yml`, remove the `networks:` sections (or set `external: false`).
 
 A push to `main` publishes `ghcr.io/nicktn4/plaza-picker:latest`. After that
 Action finishes, a host that only pulls can run `docker compose pull` and
@@ -38,12 +36,32 @@ From this directory:
 
 ```bash
 python3 -m http.server 5691
+# open http://localhost:5691
+```
+
+## Test tools
+
+`idle.html?test` shows the Idle RPG test tools (skip ahead, drop stars, and the
+like). They are hidden by default.
+
+## Tests
+
+From this directory (`app`):
+
+```bash
+node --test tests/site.test.mjs
+```
+
+From `idle`:
+
+```bash
+node --test tests/rules.test.mjs
 ```
 
 ## Art note
 
-The plaza (`plaza/`) and all eight fighters (`sprites/`) are painted with Grok, and the
-fighters are animated from Grok video clips. The browser draws everything on one canvas
-at the screen's own resolution, so no WebGL or GPU is needed in the container.
-Fonts (Jersey 15, Nunito) are bundled in `fonts/` under the SIL Open Font License. No frames or assets
-were taken from the reference Short.
+The plaza (`plaza/`) and all eight fighters (`sprites/`) are painted with Grok, and
+the fighters are animated from Grok video clips. The browser draws everything on
+one canvas at the screen's own resolution, so no WebGL or GPU is needed in the
+container. Fonts (Jersey 15, Nunito) are bundled in `fonts/` under the SIL Open Font
+License. No frames or assets were taken from the reference Short.

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Idle RPG</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%23342461' d='M0 0h16v16H0z'/%3E%3Cpath fill='%23ffd23f' d='M3 5h2v2h2V4h2v3h2V5h2v7H3z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="idle/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="menu" href="index.html">Menu</a>
+  <h1>Idle RPG</h1>
+  <div class="level"><b id="level"></b><i class="bar"><u id="xp"></u></i><small id="xpText"></small></div>
+  <dl class="purse" id="purse"></dl>
+  <button id="sound" class="quiet"></button><button id="wipe" class="quiet">Start over</button><details class="tools" id="tools" hidden><summary>Test tools</summary><div>
+    <p>Only for trying the game out. They won't be in the real one.</p>
+    <div class="row" id="speeds"></div>
+    <button id="skip1">Skip 1 hour</button><button id="skip12">Skip 12 hours</button><button id="ticket">Drop a star</button><button id="five">Drop 5 stars</button><button id="place">Visit a place</button><button id="power">Drop a power-up</button><button id="mythic">Drop a Mythic power-up</button><div class="row" id="previews"><p>Preview a star opening:</p></div>
+  </div></details>
+</header>
+<main>
+  <section class="left" aria-label="The fight">
+    <div class="frame"><canvas id="stage" width="960" height="540" role="img" aria-label="Your party fighting"></canvas>
+      <div class="where" id="where"></div><div class="toast" id="toast" role="status" hidden></div></div>
+    <div class="road" id="road"><canvas id="land" width="1800" height="195" aria-hidden="true"></canvas><ol id="stops" aria-label="The road to the boss"></ol></div>
+    <div class="card now" id="now" aria-live="polite"></div>
+  </section>
+  <section class="right">
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="panel" id="panel" role="tabpanel" tabindex="-1"></div>
+  </section>
+</main>
+<dialog id="dialog"></dialog>
+<noscript>This game needs JavaScript.</noscript>
+<script type="module" src="idle/main.js"></script>
+</body>
+</html>
